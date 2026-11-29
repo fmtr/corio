@@ -382,6 +382,8 @@
       
         
       
+        
+      
     
     
     
@@ -1753,6 +1755,34 @@
     
   
     2.21.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.3
   
 
     
@@ -3782,7 +3812,8 @@
 
 <h1 id="rand">rand</h1>
 <p><code>from corio import rand</code></p>
-<p>Random helper functions.</p>
+<p><code>rand.prob(p)</code> returns a boolean draw with probability <code>p</code>. At the endpoints, <code>rand.prob(0)</code> is always false and <code>rand.prob(1)</code> is always true.</p>
+<p>Use <code>rand.rand_log10(lower, upper)</code> to sample within a nonnegative range on a logarithmic scale. Fractional ranges such as <code>0.0</code> to <code>0.01</code> are supported. Negative bounds raise <code>ValueError</code>, even when both bounds are equal.</p>
 
 
 
