@@ -7,6 +7,8 @@ String formatting and transform helpers.
 
 `truncate` and `truncate_mid` flatten multiline text by default. Set `flatten_text=False` to preserve line breaks while limiting the string length.
 
+Omit `length` to apply no length limit. A positive limit includes the separator: for example, `truncate_mid("apricot", length=1)` returns `"…"`.
+
 When requesting a `Truncation` result with `return_type=Truncation`, use `was_truncated` to distinguish unchanged text from text that was shortened.
 
 ```python

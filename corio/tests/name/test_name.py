@@ -1,20 +1,13 @@
-import random
+import pytest
 
-from corio import name
-
-
-def test_name_lists_are_non_empty():
-    assert len(name.get_left()) > 0
-    assert len(name.get_right()) > 0
+from corio import name, rand
 
 
-def test_get_name_tuple_or_string():
-    random.seed(0)
-    left_right = name.get(sep=None)
-    assert isinstance(left_right, tuple)
-    assert len(left_right) == 2
-
-    random.seed(0)
-    text = name.get(sep="-")
-    assert isinstance(text, str)
-    assert "-" in text
+@pytest.mark.parametrize('seed, separator', [(5, ':'), (19, '::'), (41, ' / ')])
+def test_name_formats_the_selected_pair(seed, separator):
+    with rand.temporary_seed(seed):
+        left, right = name.get(sep=None)
+    assert left in name.get_left()
+    assert right in name.get_right()
+    with rand.temporary_seed(seed):
+        assert name.get(sep=separator) == left + separator + right

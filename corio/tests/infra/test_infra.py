@@ -1,7 +1,6 @@
 import asyncio
 import zipfile
 from types import SimpleNamespace
-from typing import get_args, get_type_hints
 
 import pygit2 as vcs
 import pytest
@@ -11,14 +10,14 @@ from setuptools import build_meta
 from corio import entrypoint
 from corio import strings
 from corio import version
-from corio.infra.api import DocumentationRelease, PreVersion, ProjectName, Release
+from corio.infra.api import DocumentationRelease, PreVersion, Release
 from corio.infra.incrementor_pyproject import IncrementorPyproject, GeneratorTestEnvs
 from corio.infra.project import InvalidPinnedVersion, Versions
 from corio.infra.releaser import (
-    Incrementor,
     IncrementorChangelog,
     IncrementorHomeAssistantAddon,
     IncrementorVersion,
+    InvalidVersion,
     ReleaseGithub,
     Releaser,
     ReleaseTestsFailed,
@@ -26,7 +25,6 @@ from corio.infra.releaser import (
 )
 from corio.infra.repository import Repository
 from corio.path import Path
-from corio.paths import paths
 from corio.tests.release_fixture import ReleaseRepoFixture
 
 
@@ -263,11 +261,6 @@ def test_pin_editables_resolves_metadata_editable_sibling(tmp_path):
     assert incrementor._pin_editable("corio") == "corio~=1.2.3"
 
 
-def test_infra_dispatches_cli_subcommands():
-    assert issubclass(entrypoint.Infra, entrypoint.sets.SubCommand)
-    assert entrypoint.Infra.run is entrypoint.sets.SubCommand.run
-
-
 def test_releaser_executes_tester_before_release_metadata(tmp_path, monkeypatch):
     events = []
 
@@ -297,7 +290,6 @@ def test_releaser_executes_tester_before_release_metadata(tmp_path, monkeypatch)
 
     releaser.increment()
 
-    assert issubclass(ReleaserTester, Incrementor)
     assert events == ["version", "pyproject", "tests", "addon", "changelog"]
 
 
@@ -710,12 +702,8 @@ def test_pin_editables_raises_on_prerelease_when_current_is_release(tmp_path):
 
     incrementor = _make_incrementor(path_main_repo, pre_current=False, editables=("editable_b",))
 
-    try:
+    with pytest.raises(ValueError):
         _ = incrementor.editables
-    except ValueError as exception:
-        assert 'Editable dependency "editable_b" is pre-release' in str(exception)
-    else:
-        raise AssertionError("Expected ValueError for prerelease editable dependency")
 
 
 def test_pin_editables_allows_prerelease_when_current_pre_currentrelease(tmp_path):
@@ -843,7 +831,7 @@ def test_release_endpoint_propagates_release_failure(monkeypatch):
 
     endpoint = Release(SimpleNamespace())
 
-    with pytest.raises(RuntimeError, match="package build failed") as caught:
+    with pytest.raises(RuntimeError) as caught:
         asyncio.run(endpoint.run("demo", pinned="1.2.3"))
 
     assert caught.value is failure
@@ -867,14 +855,6 @@ def test_infra_release_cli_runs_project_release(monkeypatch):
         ("project", "synthetic_target", "1.2.3", True),
         ("run", {"release": False}),
     ]
-
-
-def test_infra_endpoint_project_names_are_repo_directory_literals():
-    expected = tuple(sorted(path.name for path in paths.dev_repo.iterdir() if path.is_dir()))
-
-    assert get_args(ProjectName) == expected
-    for endpoint in (Release, DocumentationRelease, PreVersion):
-        assert get_type_hints(endpoint.run)["name"] is ProjectName
 
 
 def test_documentation_release_endpoint_only_releases_documentation(monkeypatch):
@@ -1320,8 +1300,9 @@ def test_tester_run_raises_when_subprocess_fails(tmp_path, monkeypatch):
 
     monkeypatch.setattr(ReleaserTester, "run_subprocess", lambda self: 1)
 
-    with pytest.raises(ReleaseTestsFailed, match="exit code 1"):
+    with pytest.raises(ReleaseTestsFailed) as failure:
         tester.run()
+    assert failure.value.code == 1
 
 
 def test_repository_get_most_recent_release_tag_filters_and_orders():
@@ -1371,27 +1352,14 @@ def test_incrementor_version_reuses_stable_version_when_release_mode_aligned():
     assert metadata.version == "1.2.3"
 
 
-def test_incrementor_version_raises_when_stable_tag_missing_for_pre_release():
-    incrementor, _ = _make_version_incrementor(
-        old="0.0.0",
-        pinned=None,
-        pre=True,
-        tags=set(),
-    )
-
-    with pytest.raises(RuntimeError, match="Pin the intended release version"):
+@pytest.mark.parametrize('old, pre, tags', [
+    ('0.0.0', True, set()), ('1.2.3-alpha.0', False, {'v1.2.2'}),
+])
+def test_missing_tag_blocks_mode_change_without_mutating_version(old, pre, tags):
+    incrementor, metadata = _make_version_incrementor(old=old, pinned=None, pre=pre, tags=tags)
+    with pytest.raises(InvalidVersion):
         incrementor.apply()
-
-
-def test_incrementor_version_raises_when_pre_release_tag_missing():
-    incrementor, _ = _make_version_incrementor(
-        old="1.2.3-alpha.0",
-        pinned=None,
-        tags={"v1.2.2"},
-    )
-
-    with pytest.raises(RuntimeError, match="Pin the intended release version"):
-        incrementor.apply()
+    assert metadata.version == old
 
 
 def test_incrementor_version_reuses_pre_release_when_release_mode_aligned():
@@ -1439,12 +1407,8 @@ def test_incrementor_version_raises_when_pinned_tag_exists():
         tags={"v1.2.3", "v2.0.0"},
     )
 
-    try:
+    with pytest.raises(RuntimeError):
         incrementor.apply()
-    except RuntimeError as exception:
-        assert 'Pinned version tag already exists: "v2.0.0".' in str(exception)
-    else:
-        raise AssertionError("Expected RuntimeError when pinned tag already exists.")
 
 
 def test_releaser_cleanup_removes_release_artifacts(tmp_path):

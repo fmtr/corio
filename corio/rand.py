@@ -63,7 +63,7 @@ def prob(p=0.5) -> bool:
     Return `True` with probability `p` and `False` otherwise.
 
     """
-    return random.random() <= float(p)
+    return random.random() < float(p)
 
 
 def rand_log10(lower, upper) -> float|int:
@@ -72,34 +72,14 @@ def rand_log10(lower, upper) -> float|int:
     Generate a random number within a specified range on a logarithmic scale
 
     """
+    if lower < 0 or upper < 0:
+        raise ValueError('Only positives are implemented.')
     if lower == upper:
         return lower
 
-    is_int = isinstance(lower, int) and isinstance(upper, int)
-
-    if lower < 0 or upper < 0:
-        raise ValueError('Only positives are implemented.')
-
-    lower_shift = max(1 - lower, 0)
-    upper_shift = max(1 - upper, 0) + lower_shift
-    lower_shifted = lower + lower_shift
-    upper_shifted = upper + upper_shift
-
-    lower10 = math.log10(lower_shifted)
-    upper10 = math.log10(upper_shifted)
-
-    rand10 = random.uniform(lower10, upper10)
-    number = 10 ** rand10
-    number -= lower_shift
-
-    if is_int:
-        number = round(number)
-
-    # TODO Add unit tests:
-    # if lower10<upper10:
-    #     if rand_lin < lower:
-    #         raise ValueError('Return value outside bounds (too small).')
-    #     if rand_lin < lower or rand_lin > upper:
-    #         raise ValueError('Return value outside bounds (too large).')
-
+    shift = max(1 - lower, 0)
+    exponent = random.uniform(math.log10(lower + shift), math.log10(upper + shift))
+    number = min(upper, max(lower, 10 ** exponent - shift))
+    if isinstance(lower, int) and isinstance(upper, int):
+        return round(number)
     return number

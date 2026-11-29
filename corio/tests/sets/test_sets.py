@@ -3,9 +3,8 @@ import asyncio
 
 from cached_classproperty import cached_classproperty
 
-from corio import dm
 from corio.path import PackagePaths, Path
-from corio.sets import Base, SubCommand
+from corio.sets import Base
 
 
 def make_package_paths(repo):
@@ -27,7 +26,7 @@ def make_settings(package_paths):
     return Settings
 
 
-def test_settings_base_inherits_dm_base_and_ignores_cached_classproperty(tmp_path):
+def test_cached_classproperty_is_not_serialized_as_a_setting(tmp_path):
     settings_base = make_settings(make_package_paths(Path(tmp_path)))
 
     class Settings(settings_base):
@@ -35,13 +34,11 @@ def test_settings_base_inherits_dm_base_and_ignores_cached_classproperty(tmp_pat
         def label(cls) -> str:
             return cls.__name__
 
-    assert issubclass(Settings, dm.Base)
-    assert issubclass(Settings, SubCommand)
-    assert "value" in Settings.model_fields
-    assert "label" not in Settings.model_fields
-    assert Settings.FIELDS == {}
-    assert Settings.label == "Settings"
-    assert Settings.run is SubCommand.run
+    settings = Settings(value='spruce')
+    assert Settings.label == 'Settings'
+    serialized = settings.model_dump()
+    assert serialized['value'] == 'spruce'
+    assert 'label' not in serialized
 
 
 def test_settings_run_returns_when_no_subcommand(tmp_path, monkeypatch):
@@ -83,10 +80,14 @@ def test_settings_run_exits_with_async_subcommand_result(tmp_path, monkeypatch):
     assert error.value.code == 4
 
 
-def test_settings_accept_init_values(tmp_path):
-    settings = make_settings(make_package_paths(Path(tmp_path)))
+def test_init_value_overrides_environment_and_dotenv(tmp_path, monkeypatch):
+    repo = Path(tmp_path)
+    (repo / '.env').write_text('TEST__VALUE=plum\n')
+    monkeypatch.setenv('TEST__VALUE', 'pear')
+    settings = make_settings(make_package_paths(repo))
 
-    assert settings(value="from-init").value == "from-init"
+    assert settings().value == 'pear'
+    assert settings(value='fig').value == 'fig'
 
 
 def test_find_env_file_defaults_to_repo(tmp_path):

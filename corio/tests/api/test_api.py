@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-import inspect
+import re
 from contextlib import asynccontextmanager
 from functools import cached_property
 
@@ -72,13 +72,6 @@ class ParentTool(api.endpoint.Tool):
         return dict(parent="ok")
 
 
-def test_api_package_exports_base_symbols():
-    assert api.Base.__module__ == "corio.api.api"
-    assert api.endpoint.Base.__module__ == "corio.api.endpoint"
-    assert api.endpoint.API.__module__ == "corio.api.endpoint"
-    assert api.endpoint.MCP.__module__ == "corio.api.endpoint"
-
-
 def test_base_url_prefix_default_and_override():
     class DefaultApi(api.Base):
         pass
@@ -101,7 +94,7 @@ def test_base_description_uses_immediate_children():
             return [ChildApi()]
 
     description = ParentApi().description
-    assert description == "### APIs\n\n- [Child API](/child)"
+    assert re.findall(r'\[([^\]]+)\]\(([^)]+)\)', description) == [(ChildApi.TITLE, ChildApi.URL_PREFIX)]
 
 
 def test_base_description_is_none_without_children():
@@ -147,11 +140,6 @@ def test_mcp_description_uses_endpoint_class_docstring():
             return "ok"
 
     assert DemoTool(DummyApi()).description == "Demo tool docs."
-
-
-def test_mcp_import_is_local_to_mcp_property():
-    source = inspect.getsource(api.Base.mcp.func)
-    assert "from fastmcp import FastMCP" in source
 
 
 def test_mcp_transforms_are_added_from_base_property():

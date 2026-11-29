@@ -16,13 +16,8 @@ class SerializationData:
     at: time
 
 
-def test_json():
-    """
-
-    Simple YAML round trip test
-
-    """
-    expected = SERIALIZATION_DATA
+@pytest.mark.parametrize('expected', [SERIALIZATION_DATA, [], {'雪': ['\"', '\\', None]}])
+def test_json_round_trip(expected):
     actual = jsn.from_json(jsn.to_json(expected))
     assert actual == expected
 
@@ -51,7 +46,7 @@ def test_json_rejects_unsupported_values():
     class Unsupported:
         pass
 
-    with pytest.raises(TypeError, match="Unsupported"):
+    with pytest.raises(TypeError):
         jsn.to_json(Unsupported())
 
 

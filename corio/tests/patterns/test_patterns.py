@@ -1,3 +1,4 @@
+import re
 from contextlib import nullcontext
 from dataclasses import dataclass
 
@@ -22,8 +23,10 @@ class HostKey(patterns.Key):
     host: str
 
 
-def test_alt_orders_longer_patterns_first():
-    assert patterns.alt("a", "aa", "aaa") == "(?:aaa|aa|a)"
+@pytest.mark.parametrize('text, expected', [('carton!', 'carton'), ('cargo!', 'car'), ('cab!', 'cab')])
+def test_alt_matches_longest_available_prefix(text, expected):
+    pattern = patterns.alt('car', 'cab', 'carton')
+    assert re.match(pattern, text).group() == expected
 
 
 def test_transformer_single_pass(monkeypatch):

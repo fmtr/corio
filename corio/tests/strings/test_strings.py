@@ -1,5 +1,7 @@
 import re
 
+import pytest
+
 from corio import strings
 
 
@@ -18,10 +20,26 @@ def test_get_portions_iterates_captured_and_uncaptured_portions():
     ]
 
 
-def test_is_format_string_handles_valid_and_invalid_masks():
-    assert strings.is_format_string("hello {name}") is True
-    assert strings.is_format_string("hello world") is False
-    assert strings.is_format_string("hello {") is False
+@pytest.mark.parametrize('mask, expected', [
+    ('{item:>6}', True), ('{}', True), ('{{item}}', False), ('plain', False), ('{', False),
+])
+def test_is_format_string_distinguishes_slots_from_literals(mask, expected):
+    assert strings.is_format_string(mask) is expected
+
+
+@pytest.mark.parametrize('truncate', [strings.truncate, strings.truncate_mid])
+def test_unspecified_length_preserves_text(truncate):
+    assert truncate('quartz') == 'quartz'
+
+
+@pytest.mark.parametrize('sep', ['…', '::'])
+@pytest.mark.parametrize('truncate', [strings.truncate, strings.truncate_mid])
+def test_truncation_fits_budget_even_at_separator_width(truncate, sep):
+    text = 'apricot plum'
+    for length in range(len(sep), len(text)):
+        result = truncate(text, length=length, sep=sep)
+        assert len(result) <= length, (length, result)
+        assert sep in result
 
 
 def test_format_data_formats_nested_collections():

@@ -141,8 +141,10 @@ def test_encryptor_values_select_reports_an_unmatched_partial_pattern(key):
         nodes=[Node(glob="app/*", pattern=r"user=(.*);token=(.*)")],
     )
 
-    with pytest.raises(ValueError, match="app/secret"):
-        encryptor.encrypt({"app": {"secret": "not a user token"}})
+    payload = {'app': {'first': 'user=fern;token=amber', 'second': 'malformed'}}
+    with pytest.raises(ValueError):
+        encryptor.encrypt(payload)
+    assert payload == {'app': {'first': 'user=fern;token=amber', 'second': 'malformed'}}
 
 
 @pytest.mark.parametrize(

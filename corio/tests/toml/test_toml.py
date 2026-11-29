@@ -15,13 +15,12 @@ def test_from_toml_and_table_access():
     assert toml.get_table({"a": 1}, ("a",)) is None
 
 
-def test_ensure_table_creates_nested_dicts():
-    data = {"tool": {"corio": 1}}
-    table = toml.ensure_table(data, ("tool", "corio", "tests"))
+def test_ensure_table_replaces_scalar_without_losing_siblings():
+    data = {'catalog': {'shelf': 1, 'price': 8}, 'currency': 'tokens'}
+    table = toml.ensure_table(data, ('catalog', 'shelf', 'stock'))
+    table['pears'] = 7
 
-    assert table == {}
-    assert isinstance(data["tool"]["corio"], dict)
-    assert data["tool"]["corio"]["tests"] == {}
+    assert data == {'catalog': {'shelf': {'stock': {'pears': 7}}, 'price': 8}, 'currency': 'tokens'}
 
 
 def test_toml_path_round_trip(tmp_path):

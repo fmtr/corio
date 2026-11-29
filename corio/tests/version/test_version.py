@@ -7,8 +7,13 @@ import pytest
 from corio import Constants, path
 
 
-@pytest.fixture(params=[True, False])
-def package_paths(request, tmp_path):
+@pytest.fixture(params=[True, False], ids=['checkout', 'installed'])
+def checkout(request):
+    return request.param
+
+
+@pytest.fixture
+def package_paths(checkout, tmp_path):
     repo = path.Path(tmp_path / "repo")
     package = repo / "sample"
     package.mkdir(parents=True)
@@ -20,7 +25,7 @@ def package_paths(request, tmp_path):
     pyproject.write_text(project_config)
     package_marker = package / "pyproject.package.toml"
 
-    if request.param:
+    if checkout:
         package_marker.symlink_to(pyproject)
     else:
         package_marker.write_text(project_config)
@@ -28,12 +33,12 @@ def package_paths(request, tmp_path):
     return path.PackagePaths(package)
 
 
-def test_metadata_version_dev_uses_package_development_status(package_paths):
+def test_metadata_version_dev_uses_package_development_status(package_paths, checkout):
     timestamp = package_paths.timestamp
     metadata = package_paths.metadata
     actual = metadata.version_dev
 
-    if package_paths.is_dev:
+    if checkout:
         timestamp_text = timestamp.strftime(Constants.DATETIME_SEMVER_BUILD_FORMAT)
         assert actual == f"1.2.4-development+{timestamp_text}"
         return

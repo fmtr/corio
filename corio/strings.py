@@ -134,9 +134,10 @@ def truncate(text, length=None, sep=ELLIPSIS, return_type=str, flatten_text=True
     """
     if flatten_text:
         text = flatten(text)
-    if len(text) <= length or not length:
+    if not length or len(text) <= length:
         return text if return_type is str else Truncation(text, text, text, None, sep, False)
 
+    sep = sep[:length]
     cutoff = length - len(sep)
     truncated = text[:cutoff] + sep
 
@@ -161,12 +162,13 @@ def truncate_mid(text, length=None, sep=ELLIPSIS, return_type=str, flatten_text=
     """
     if flatten_text:
         text = flatten(text)
-    if len(text) <= length or not length:
+    if not length or len(text) <= length:
         return text if return_type is str else Truncation(text, text, text, '', sep, False)
 
-    half = (length - len(sep)) // 2
-    left = text[:half]
-    right = text[-half:]
+    sep = sep[:length]
+    budget = length - len(sep)
+    left = text[:(budget + 1) // 2]
+    right = text[len(text) - budget // 2:]
     truncated = left + sep + right
 
     if return_type is str:

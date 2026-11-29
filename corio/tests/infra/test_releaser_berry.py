@@ -74,7 +74,7 @@ def test_project_factory_rejects_multiple_berry_manifests(berry_release_repo_fac
         encoding="utf-8",
     )
 
-    with pytest.raises(ValueError, match="multiple manifests"):
+    with pytest.raises(ValueError):
         project_for_path(scenario.path_repo, name="release-target")
 
 
@@ -168,12 +168,15 @@ def test_package_build_failure_rolls_back_manifest_version(
     original_manifest = manifest_path.read_bytes()
     changelog_path = scenario.project.paths.docs_changelog
 
+    class BuildFailure(RuntimeError):
+        pass
+
     def fail_build(self):
-        raise RuntimeError("synthetic package failure")
+        raise BuildFailure
 
     monkeypatch.setattr(IncrementorTappack, "apply", fail_build)
 
-    with pytest.raises(RuntimeError, match="synthetic package failure"):
+    with pytest.raises(BuildFailure):
         scenario.project.releaser.increment()
 
     assert manifest_path.read_bytes() == original_manifest

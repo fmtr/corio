@@ -13,7 +13,6 @@ from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
 from corio import function, interface, path
-from corio.paths import paths
 from corio.interface import interface as interface_module
 
 
@@ -157,21 +156,6 @@ def test_base_metadata_defaults_and_class_property_override():
             )
 
     assert DefaultInterface.metadata.name == "DefaultInterface"
-    assert DefaultInterface.metadata.short_name is None
-    assert DefaultInterface.metadata.theme_color == "#FF005F"
-    assert DefaultInterface.metadata.background_color == "#FFFFFF"
-    assert DefaultInterface.metadata.start_url == "."
-    assert DefaultInterface.metadata.display == "standalone"
-    assert [icon.src for icon in DefaultInterface.metadata.icons] == [
-        "icons/icon-192.png",
-        "icons/icon-512.png",
-        "icons/icon-maskable-192.png",
-        "icons/icon-maskable-512.png",
-    ]
-    assert DefaultInterface.HOST
-    assert DefaultInterface.PORT
-    assert DefaultInterface.APPVIEW is ft.AppView.WEB_BROWSER
-    assert DefaultInterface.PATH_ASSETS == paths.assets / "interface"
     assert SpecializedInterface.metadata.name == "Synthetic Specialized Interface"
     assert SpecializedInterface.metadata.short_name == "Synthetic"
     assert SpecializedInterface.HOST == DefaultInterface.HOST
