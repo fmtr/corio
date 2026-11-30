@@ -49,11 +49,13 @@ class Health(api.endpoint.API):
         return {"ok": True}
 ```
 
-Run with:
+Run with the class defaults using `HealthApi.launch()`, or override settings for one instance:
 
 ```python
-HealthApi.launch()
+HealthApi.launch(host="127.0.0.1", port=8081)
 ```
+
+The constructor, `launch`, and `launch_async` accept `title`, `host`, and `port`. Each defaults to its corresponding class setting. The default host is now `127.0.0.1` (loopback only). To listen on all IPv4 interfaces as before, pass `host="0.0.0.0"`. Pass `port=0` to let the OS choose an available port.
 
 ## Real-World Usage Pattern (generalized)
 

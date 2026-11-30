@@ -72,6 +72,22 @@ class ParentTool(api.endpoint.Tool):
         return dict(parent="ok")
 
 
+def test_default_listener_is_loopback():
+    assert SandboxApi().config.host == '127.0.0.1'
+
+
+def test_title_and_listener_overrides_are_per_instance():
+    instance = SandboxApi(title='Alternate API', host='localhost', port=8123)
+    assert instance.app.title == instance.mcp.name == 'Alternate API'
+    assert (instance.config.host, instance.config.port) == ('localhost', 8123)
+    assert instance.url == 'http://localhost:8123'
+    assert SandboxApi().url == 'http://127.0.0.1:8001'
+
+
+def test_port_zero_reaches_uvicorn():
+    assert api.Base(port=0).config.port == 0
+
+
 def test_base_url_prefix_default_and_override():
     class DefaultApi(api.Base):
         pass

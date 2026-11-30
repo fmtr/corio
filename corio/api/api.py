@@ -30,7 +30,7 @@ class Base:
 
     """
     TITLE = 'Base API'
-    HOST = '0.0.0.0'
+    HOST = '127.0.0.1'
     PORT = 8000
     SWAGGER_PARAMS = dict(tryItOutEnabled=True)
     URL = None
@@ -56,14 +56,18 @@ class Base:
         """
         return []
 
-    def __init__(self):
+    def __init__(self, *, title: str | None = None, host: str | None = None, port: int | None = None):
         """
 
         Build the FastAPI app and register child APIs, endpoints, and MCP mounts.
 
         """
+        self.title = title or self.TITLE
+        self.host = host or self.HOST
+        self.port = self.PORT if port is None else port
+
         self.app = FastAPI(
-            title=self.TITLE,
+            title=self.title,
             swagger_ui_parameters=self.SWAGGER_PARAMS,
             docs_url=self.URL_DOCS,
             lifespan=self.lifespan,
@@ -137,11 +141,7 @@ class Base:
         Default URL unless overridden.
 
         """
-        if self.URL:
-            url = self.URL
-        else:
-            url = f'http://{self.HOST}:{self.PORT}'
-        return url
+        return self.URL or f'http://{self.host}:{self.port}'
 
     @property
     def message(self) -> str:
@@ -150,7 +150,7 @@ class Base:
         Launch message.
 
         """
-        message = f"Launching {self.TITLE} at {self.url}"
+        message = f"Launching {self.title} at {self.url}"
         if self.is_mcp:
             message = f"{message} (with MCP at {self.MCP_PATH})"
         return message
@@ -165,7 +165,7 @@ class Base:
         if not self.children:
             return None
 
-        lines = [f"- [{child.TITLE}]({child.url_prefix})" for child in self.children]
+        lines = [f"- [{child.title}]({child.url_prefix})" for child in self.children]
         lines= "\n".join(lines)
         description=strings.trim(f"""
         ### APIs
@@ -181,7 +181,7 @@ class Base:
         Uvicorn config.
 
         """
-        return uvicorn.Config(self.app, host=self.HOST, port=self.PORT, access_log=False)
+        return uvicorn.Config(self.app, host=self.host, port=self.port, access_log=False)
 
     @property
     def server(self) -> uvicorn.Server:
@@ -237,7 +237,7 @@ class Base:
         """
         from fastmcp import FastMCP
         client = httpx.AsyncClient(transport=httpx.ASGITransport(app=self.app), base_url=self.url)
-        return FastMCP.from_openapi(openapi_spec=self.app.openapi(), client=client, name=self.TITLE)
+        return FastMCP.from_openapi(openapi_spec=self.app.openapi(), client=client, name=self.title)
 
     @cached_property
     def mcp_http(self):
