@@ -110,6 +110,10 @@ def test_berry_increment_updates_manifest_and_builds_archive_in_memory(
     scenario = berry_release_repo_factory()
     manifest_path = scenario.project.paths.manifest_path
     source_archive = scenario.path_repo / "release_bundle.tapp"
+    module = manifest_path.parent
+    (module / "version.be").write_bytes(b"return 'from the working tree'")
+    (module / "scratch.be").write_bytes(b"return nil")
+    (module / "sample-state.json").write_bytes(b"{}")
     original_manifest = manifest_path.read_data()
     expected_manifest = {
         **original_manifest,
@@ -126,7 +130,10 @@ def test_berry_increment_updates_manifest_and_builds_archive_in_memory(
 
     archive = io.BytesIO(releaser.assets["release_bundle.tapp"])
     with zipfile.ZipFile(archive) as package:
-        assert package.read("version.be") == b"var VERSION = '0.2.0'\n"
+        assert set(package.namelist()) == {
+            "version.be", "development_version.be", FileName.AUTOEXEC, FileName.MANIFEST,
+        }
+        assert package.read("version.be") == b"return 'from the working tree'"
         autoexec = package.read(FileName.AUTOEXEC).decode()
         assert "'version': '2.5.2'" in autoexec
         manifest_data = yml.from_yaml(package.read(FileName.MANIFEST).decode())

@@ -50,6 +50,8 @@ For a Berry project, Corio selects `ProjectBerry` when the repository contains a
 
 The release increments `metadata.version` in `manifest.yml`, generates and stages `autoexec.be` in the Berry module directory, then builds a `.tapp` package from the manifest and project files, publishes the documentation when present, and attaches the package to the GitHub release. Berry documentation settings are read from `metadata.docs` in the manifest.
 
+For local package files, the release uses the names tracked in the release index and reads their current contents from the working tree. Untracked scripts and device snapshots are not included. The generated `autoexec.be` and declared TAPPack dependencies are still included independently of that selection.
+
 ## API Usage
 
 `infra.Api` exposes release/build/recreate endpoints and is used by infra wrapper repos:

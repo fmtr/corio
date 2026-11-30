@@ -39,10 +39,22 @@ class IncrementorManifest(Incrementor):
 
 
 class IncrementorTappack(Incrementor):
+    @property
+    def package_files(self) -> list[Path]:
+        """
+
+        Select names from the release index; TAPPack reads their working-tree bytes.
+
+        """
+        package_root = self.paths.path.relative_to(self.paths.repo)
+        paths = (Path(entry.path) for entry in self.index)
+        return [path.relative_to(package_root) for path in paths if path.is_relative_to(package_root)]
+
     def apply(self) -> Path:
         package = tappack_package.Package(
             self.paths.path,
             version=str(self.version),
+            include_files=self.package_files,
         )
         self.asset = (f"{package.name}.tapp", package.build_archive().getvalue())
         return package.autoexec_path
