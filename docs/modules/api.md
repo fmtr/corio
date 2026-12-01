@@ -57,6 +57,8 @@ HealthApi.launch(host="127.0.0.1", port=8081)
 
 The constructor, `launch`, and `launch_async` accept `title`, `host`, and `port`. Each defaults to its corresponding class setting. The default host is now `127.0.0.1` (loopback only). To listen on all IPv4 interfaces as before, pass `host="0.0.0.0"`. Pass `port=0` to let the OS choose an available port.
 
+The launch message shows the API URL and marks loopback listeners as “this machine only.” IPv6 URLs use brackets, for example `http://[::1]:8081/`.
+
 ## Real-World Usage Pattern (generalized)
 
 Sibling repos commonly:

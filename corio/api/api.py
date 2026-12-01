@@ -11,6 +11,7 @@ from typing import Callable, List, Self, TYPE_CHECKING
 from corio import api
 from corio import env, strings
 from corio.iterator import ilist
+from corio.listener import ListenerMixin
 from corio.logs import logger
 
 if TYPE_CHECKING:
@@ -23,7 +24,7 @@ for name in ["uvicorn.access", "uvicorn.error", "uvicorn"]:
     logger_uvicorn.propagate = False
 
 
-class Base:
+class Base(ListenerMixin):
     """
 
     Simple API base class, generalising endpoint-as-method config.
@@ -141,7 +142,7 @@ class Base:
         Default URL unless overridden.
 
         """
-        return self.URL or f'http://{self.host}:{self.port}'
+        return self.URL or f'http://{self.bind_address}'
 
     @property
     def message(self) -> str:
@@ -150,7 +151,7 @@ class Base:
         Launch message.
 
         """
-        message = f"Launching {self.title} at {self.url}"
+        message = f"Launching {self.title} at {self.url}{self.loopback_note}"
         if self.is_mcp:
             message = f"{message} (with MCP at {self.MCP_PATH})"
         return message

@@ -25,7 +25,7 @@ The base `dns.proxy.Proxy` model is stage-based:
 3. `process_upstream(exchange)` - inspect/replace upstream answers.
 4. `finalize(exchange)` - finalize message and completion state.
 
-`dns.server.Plain` handles UDP datagrams, cache check/write, reverse lookup context, and response send.
+`dns.server.Plain` handles UDP datagrams, cache check/write, reverse lookup context, and response send. Once bound, it logs the DNS listener address and notes when it is reachable only on the same machine.
 
 ```python
 from corio import dns

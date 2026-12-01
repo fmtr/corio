@@ -84,6 +84,14 @@ def test_title_and_listener_overrides_are_per_instance():
     assert SandboxApi().url == 'http://127.0.0.1:8001'
 
 
+def test_ipv6_listener_launch_message():
+    instance = api.Base(title='Example listener', host='::1', port=8123)
+    assert instance.url == 'http://[::1]:8123'
+    assert instance.title in instance.message
+    assert instance.url in instance.message
+    assert instance.loopback_note and instance.loopback_note in instance.message
+
+
 def test_port_zero_reaches_uvicorn():
     assert api.Base(port=0).config.port == 0
 

@@ -15,6 +15,17 @@ def _make_exchange(name: str = "example.com.", rdtype=dns.rdatatype.A) -> dns_dm
     return dns_dm.Exchange.from_wire(query.to_wire(), ip="127.0.0.1", port=5353)
 
 
+@pytest.mark.parametrize(('host', 'local'), [
+    ('127.32.10.4', True), ('0:0:0:0:0:0:0:1', True), ('LOCALHOST.', True),
+    ('0.0.0.0', False), ('::', False), ('dns.example.invalid', False),
+])
+def test_listener_scope(host, local):
+    server = dns_server.Plain(host=host, port=5353)
+    assert server.is_loopback is local
+    assert bool(server.loopback_note) is local
+    assert server.bind_address in server.message
+
+
 def test_plain_client_resolve_is_async():
     assert inspect.iscoroutinefunction(dns_client.Plain.resolve)
     assert inspect.iscoroutinefunction(dns_client.HTTP.resolve)

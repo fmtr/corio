@@ -8,11 +8,12 @@ from dns import rcode as dnspython_rcode
 
 from corio import caching as caching
 from corio.dns.dm import Exchange, Response
+from corio.listener import ListenerMixin
 from corio.logs import logger
 
 
 @dataclass(kw_only=True, eq=False)
-class Plain(asyncio.DatagramProtocol):
+class Plain(ListenerMixin, asyncio.DatagramProtocol):
     """
 
     Async base class for a plain DNS server using asyncio DatagramProtocol.
@@ -44,10 +45,16 @@ class Plain(asyncio.DatagramProtocol):
         """Cache client IP to reverse-DNS name, including negative results."""
         return caching.TLRU(maxsize=256, ttu_static=timedelta(hours=1), desc='DNS Client Name')
 
+    TITLE = 'DNS server'
+
+    @property
+    def message(self) -> str:
+        return f'{self.TITLE} listening on {self.bind_address}{self.loopback_note}'
+
     def connection_made(self, transport: asyncio.DatagramTransport):
         self.transport = transport
         self.started.set()
-        logger.info(f'Listening on {self.host}:{self.port}')
+        logger.info(self.message)
 
     async def wait_started(self):
         await self.started.wait()
@@ -81,7 +88,6 @@ class Plain(asyncio.DatagramProtocol):
         Start the async UDP server.
         """
 
-        logger.info(f'Starting async DNS server on {self.host}:{self.port}...')
         await self.loop.create_datagram_endpoint(
             lambda: self,
             local_addr=(self.host, self.port)
