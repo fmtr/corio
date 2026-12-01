@@ -388,6 +388,8 @@
       
         
       
+        
+      
     
     
     
@@ -1843,6 +1845,34 @@
     
   
     2.21.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.6
   
 
     
@@ -4028,6 +4058,7 @@
 <div class="language-python highlight"><pre><span></span><code><span class="n">HealthApi</span><span class="o">.</span><span class="n">launch</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="s2">"127.0.0.1"</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="mi">8081</span><span class="p">)</span>
 </code></pre></div>
 <p>The constructor, <code>launch</code>, and <code>launch_async</code> accept <code>title</code>, <code>host</code>, and <code>port</code>. Each defaults to its corresponding class setting. The default host is now <code>127.0.0.1</code> (loopback only). To listen on all IPv4 interfaces as before, pass <code>host="0.0.0.0"</code>. Pass <code>port=0</code> to let the OS choose an available port.</p>
+<p>The launch message shows the API URL and marks loopback listeners as “this machine only.” IPv6 URLs use brackets, for example <code>http://[::1]:8081/</code>.</p>
 <h2 id="real-world-usage-pattern-generalized">Real-World Usage Pattern (generalized)</h2>
 <p>Sibling repos commonly:</p>
 <ul>

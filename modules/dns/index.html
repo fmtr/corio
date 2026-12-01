@@ -388,6 +388,8 @@
       
         
       
+        
+      
     
     
     
@@ -1843,6 +1845,34 @@
     
   
     2.21.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.6
   
 
     
@@ -4002,7 +4032,7 @@
 <li><code>process_upstream(exchange)</code> - inspect/replace upstream answers.</li>
 <li><code>finalize(exchange)</code> - finalize message and completion state.</li>
 </ol>
-<p><code>dns.server.Plain</code> handles UDP datagrams, cache check/write, reverse lookup context, and response send.</p>
+<p><code>dns.server.Plain</code> handles UDP datagrams, cache check/write, reverse lookup context, and response send. Once bound, it logs the DNS listener address and notes when it is reachable only on the same machine.</p>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">corio</span><span class="w"> </span><span class="kn">import</span> <span class="n">dns</span>
 
 
