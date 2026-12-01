@@ -441,6 +441,25 @@ def test_encrypt_cli_parses_delete_option_without_secrets_file(tmp_path, monkeyp
     assert cli.encrypt.delete is False
 
 
+def test_encrypt_protects_unconfigured_root_scalar(tmp_path, monkeypatch):
+    key = str(x25519.Identity.generate())
+    monkeypatch.setenv(Constants.FMTR_AGE_KEY_KEY, key)
+    monkeypatch.chdir(tmp_path)
+
+    path_red = sec.Path(tmp_path) / "bundle.yaml.red.yml"
+    path_red.write_yaml("synthetic-copper-orchid")
+
+    cli = sec.Cli(_cli_parse_args=["encrypt"])
+    asyncio.run(cli.encrypt.run())
+
+    path_black = sec.Path(tmp_path) / "bundle.yaml.black.yml"
+    black_value = path_black.read_yaml()
+    encryptor = EncryptorValues(key=key)
+
+    assert encryptor.is_encrypted(black_value)
+    assert not path_red.exists()
+
+
 def test_decrypt_cli_parses_documented_options_without_secrets_file(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
 

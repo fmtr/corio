@@ -182,7 +182,11 @@ class Encrypt(Command):
                     continue
 
                 logger.warning(f'File not covered, all fields encrypted: {path_red}')
-                definitions_by_path[path_red] = Definition(files=[], nodes=ALL_NODES)
+                # Globs miss root scalars; include the root to avoid plaintext black files.
+                definitions_by_path[path_red] = Definition(
+                    files=[],
+                    nodes=[*ALL_NODES, Node(glob=None)],
+                )
 
             for path_red, definition in definitions_by_path.items():
                 self.process_file(path_red, definition)
