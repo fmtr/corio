@@ -21,8 +21,8 @@ pip install "corio[secrets]" --upgrade
 2. Run encrypt mode to produce `*.black.yml`.
 3. Run decrypt mode to restore the encrypted files when needed.
 
-Any `*.red.yml` file under the current directory not covered by a definition is still encrypted. All of its fields are encrypted and a warning is
-logged.
+Any `*.red.yml` file under the current directory not covered by a definition is still encrypted.
+All of its fields, including a root-level scalar value, are encrypted, and a warning is logged.
 
 Encryption deletes each red file by default after its black counterpart has been written or verified. Pass
 `--delete false` to retain red files. Decryption writes red files by default; pass `--restore true` to write each value
