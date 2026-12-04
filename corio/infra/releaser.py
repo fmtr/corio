@@ -672,6 +672,7 @@ class ReleaseDocumentation(Release):
             plugins=[
                 "search",
                 {"include_dir_to_nav": {"reverse_sort_file": True}},
+                "mkdocs-nav-weight",
                 {
                     "mkdocstrings": {
                         "handlers": {
@@ -723,11 +724,17 @@ class ReleaseDocumentation(Release):
         dev_addr = f"{host}:{port}"
         data = dict(self.data)
         data.pop("site_dir", None)
-        return serve(
-            dev_addr=dev_addr,
-            livereload=livereload,
-            **data,
-        )
+        from tempfile import NamedTemporaryFile
+
+        # MkDocs reopens its config on each rebuild. Keep its base directory
+        # at the project root so relative paths resolve as on the first build.
+        import yaml
+
+        data.pop('config_file')
+        with NamedTemporaryFile(mode='w', dir=self.paths.repo, suffix='.yml') as config:
+            yaml.dump(data, config)
+            config.flush()
+            return serve(dev_addr=dev_addr, livereload=livereload, config_file=config.name)
 
     def release(self):
         if not self.paths.docs.exists():
