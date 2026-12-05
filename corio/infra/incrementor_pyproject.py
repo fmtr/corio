@@ -30,6 +30,13 @@ class IncrementorPyproject(Incrementor):
         return self.paths.pyproject_repo
 
     @cached_property
+    def lock_path(self) -> Path | None:
+        lock_path = self.path.parent / "uv.lock"
+        if not lock_path.exists():
+            return None
+        return lock_path
+
+    @cached_property
     def editables(self) -> dict[str, Metadata]:
         editables = {}
         for name in self.paths.metadata.editables:
@@ -104,14 +111,23 @@ class IncrementorPyproject(Incrementor):
             return None
 
         self.path.write_toml(data)
-        return self.path
+        if not self.lock_path:
+            return self.path
+
+        self._refresh_lock()
+        return [self.path, self.lock_path]
 
     def rollback(self) -> None:
         if self._original is None:
             return
 
         self.path.write_bytes(self._original)
+        if self.lock_path:
+            self._refresh_lock()
         self._original = None
+
+    def _refresh_lock(self) -> None:
+        ex.uv.lock.run(cwd=self.path.parent)
 
     @property
     def _author(self) -> str:

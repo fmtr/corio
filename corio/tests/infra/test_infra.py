@@ -79,9 +79,16 @@ def test_pyproject_is_restored_when_tester_incrementor_fails(tmp_path, monkeypat
     path_pyproject = path_repo / "pyproject.toml"
     original = b"# preserved formatting\n[project]\nname = 'sample'\n"
     path_pyproject.write_bytes(original)
+    (path_repo / "uv.lock").write_text("synthetic lock", encoding="utf-8")
+    lock_refreshes = []
     pyproject_incrementor = IncrementorPyproject(SimpleNamespace(
-        paths=SimpleNamespace(pyproject_repo=path_pyproject),
+        paths=SimpleNamespace(repo=path_repo, pyproject_repo=path_pyproject),
     ))
+    monkeypatch.setattr(
+        IncrementorPyproject,
+        "_refresh_lock",
+        lambda self: lock_refreshes.append(self.path.read_bytes()),
+    )
     failure = ReleaseTestsFailed(1, "synthetic test failure")
 
     def fail_tests(self):
@@ -105,6 +112,8 @@ def test_pyproject_is_restored_when_tester_incrementor_fails(tmp_path, monkeypat
 
     assert result.value is failure
     assert path_pyproject.read_bytes() == original
+    assert len(lock_refreshes) == 2
+    assert lock_refreshes[-1] == original
 
 
 def test_package_data_includes_assets_at_any_depth_in_wheel(tmp_path, monkeypatch):
