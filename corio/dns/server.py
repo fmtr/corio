@@ -1,4 +1,6 @@
 import asyncio
+import socket
+import struct
 from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import cached_property
@@ -22,6 +24,9 @@ class Plain(ListenerMixin, asyncio.DatagramProtocol):
     host: str
     port: int
     transport: Optional[asyncio.DatagramTransport] = field(default=None, init=False)
+    wildcard_socket: socket.socket | None = field(default=None, init=False)
+    # Linux struct in_pktinfo: interface index, local address, packet destination.
+    PKTINFO = struct.Struct('=I4s4s')
     background_tasks: set[asyncio.Task] = field(default_factory=set, init=False)
     client_name_lookups: dict[str, asyncio.Task] = field(default_factory=dict, init=False)
     started: asyncio.Event = field(default_factory=asyncio.Event, init=False)
@@ -59,10 +64,10 @@ class Plain(ListenerMixin, asyncio.DatagramProtocol):
     async def wait_started(self):
         await self.started.wait()
 
-    def datagram_received(self, data: bytes, addr):
+    def datagram_received(self, data: bytes, addr, local_ip: bytes | None = None):
         ip, port = addr
         exchange = Exchange.from_wire(data, ip=ip, port=port)
-        self.create_background_task(self.handle(exchange))
+        self.create_background_task(self.handle(exchange, local_ip))
 
     def create_background_task(self, coroutine) -> asyncio.Task:
         task = asyncio.create_task(coroutine)
@@ -88,17 +93,36 @@ class Plain(ListenerMixin, asyncio.DatagramProtocol):
         Start the async UDP server.
         """
 
-        await self.loop.create_datagram_endpoint(
-            lambda: self,
-            local_addr=(self.host, self.port)
-        )
         try:
+            if self.host == '0.0.0.0':
+                self.start_wildcard_socket()
+            else:
+                await self.loop.create_datagram_endpoint(lambda: self, local_addr=(self.host, self.port))
             await asyncio.Future()  # Run until cancelled.
         finally:
             await self.close()
 
+    def start_wildcard_socket(self):
+        sock = self.wildcard_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_PKTINFO, 1)
+        sock.setblocking(False)
+        sock.bind((self.host, self.port))
+        self.loop.add_reader(sock, self.receive_wildcard)
+        self.started.set()
+        logger.info(self.message)
+
+    def receive_wildcard(self):
+        data, ancillary, _, addr = self.wildcard_socket.recvmsg(65535, socket.CMSG_SPACE(self.PKTINFO.size))
+        pktinfo = next(value for level, kind, value in ancillary if (level, kind) == (socket.IPPROTO_IP, socket.IP_PKTINFO))
+        _, local_ip, _ = self.PKTINFO.unpack(pktinfo)
+        self.datagram_received(data, addr, local_ip)
+
     async def close(self):
         """Stop accepting datagrams and release outstanding async resources."""
+        if self.wildcard_socket is not None:
+            self.loop.remove_reader(self.wildcard_socket)
+            self.wildcard_socket.close()
+            self.wildcard_socket = None
         if self.transport is not None:
             self.transport.close()
             self.transport = None
@@ -162,7 +186,7 @@ class Plain(ListenerMixin, asyncio.DatagramProtocol):
         if exchange.response.rcode != dnspython_rcode.NOERROR:
             logger.warning(f'Error {exchange.response.rcode_text=}')
 
-    async def handle(self, exchange: Exchange):
+    async def handle(self, exchange: Exchange, local_ip: bytes | None = None):
         """
 
         Warn about any errors
@@ -195,9 +219,20 @@ class Plain(ListenerMixin, asyncio.DatagramProtocol):
             self.log_response(exchange)
 
             if not exchange.is_internal:
-                self.transport.sendto(exchange.response.message.to_wire(), exchange.addr)
+                self.send_reply(exchange, local_ip)
                 if not client_name_is_cached:
                     self.start_client_name_lookup(exchange)
+
+    def send_reply(self, exchange: Exchange, local_ip: bytes | None):
+        wire = exchange.response.message.to_wire()
+        if local_ip is None:
+            self.transport.sendto(wire, exchange.addr)
+            return
+
+        # Set the source address, leaving interface selection to normal routing.
+        pktinfo = self.PKTINFO.pack(0, local_ip, bytes(4))
+        ancillary = [(socket.IPPROTO_IP, socket.IP_PKTINFO, pktinfo)]
+        self.wildcard_socket.sendmsg([wire], ancillary, 0, exchange.addr)
 
     def start_client_name_lookup(self, exchange: Exchange):
         if exchange.ip in self.client_name_lookups:

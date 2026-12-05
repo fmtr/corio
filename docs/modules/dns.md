@@ -27,6 +27,8 @@ The base `dns.proxy.Proxy` model is stage-based:
 
 `dns.server.Plain` handles UDP datagrams, cache check/write, reverse lookup context, and response send. Once bound, it logs the DNS listener address and notes when it is reachable only on the same machine.
 
+On Linux, a UDP listener bound to `0.0.0.0` replies from the IPv4 address the client queried, even when the route back to the client uses a different interface. No per-interface listener configuration is needed.
+
 ```python
 from corio import dns
 

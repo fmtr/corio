@@ -1,5 +1,7 @@
 import asyncio
 import inspect
+import socket
+from contextlib import suppress
 
 import dns
 import pytest
@@ -156,6 +158,40 @@ async def test_http_client_bootstrap_resolution_is_async_and_cached(monkeypatch)
     assert await client_http.get_ip() == "8.8.8.8"
     assert await client_http.get_ip() == "8.8.8.8"
     assert calls == 1
+
+
+@pytest.mark.asyncio
+async def test_wildcard_udp_replies_from_queried_address(unused_udp_port):
+    both_received = asyncio.Barrier(2)
+
+    class Server(dns_server.Plain):
+        async def resolve(self, exchange):
+            await both_received.wait()
+            return exchange
+
+    server = Server(host='0.0.0.0', port=unused_udp_port)
+    server.client_names['127.0.0.1'] = None
+    listener = asyncio.create_task(server.start())
+    loop = asyncio.get_running_loop()
+
+    async def query(host, query_id):
+        target = (host, unused_udp_port)
+        request = dns.message.make_query('listener.test.', 'A', id=query_id)
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
+            client.setblocking(False)
+            await loop.sock_sendto(client, request.to_wire(), target)
+            wire, sender = await loop.sock_recvfrom(client, 4096)
+        assert sender == target
+        assert request.is_response(dns.message.from_wire(wire))
+
+    try:
+        async with asyncio.timeout(3):
+            await server.wait_started()
+            await asyncio.gather(query('127.0.0.1', 1), query('127.0.0.2', 2))
+    finally:
+        listener.cancel()
+        with suppress(asyncio.CancelledError):
+            await listener
 
 
 @pytest.mark.asyncio
