@@ -441,7 +441,7 @@ def test_release_generates_dev_and_prod_envs_for_each_test_module(
         "-m",
         "pytest",
         "-q",
-        "{posargs:release_target/tests/api}",
+        {"replace": "posargs", "default": ["release_target/tests/api"], "extend": True},
     ]]
     assert api_dev["install_command"] == [
         "uv",
@@ -1076,7 +1076,7 @@ def test_generator_test_envs_uses_module_test_packages(tmp_path):
         "-m",
         "pytest",
         "-q",
-        "{posargs:corio/tests/path}",
+        {"replace": "posargs", "default": ["corio/tests/path"], "extend": True},
     ]]
     assert envs["strings"]["deps"] == ["pytest", "pytest-cov"]
 

@@ -414,12 +414,12 @@ class GeneratorTestEnvs:
         command = ex.python(
             -arg.m + "pytest",
             -arg.q,
-            f"{{posargs:{path}}}",
         )
+        test_paths = dict(replace="posargs", default=[path.as_posix()], extend=True)
         env = dict(
             description=f"Run {name} tests.",
             deps=self.get_env_deps(deps),
-            commands=[command.tokens()],
+            commands=[[*command.tokens(), test_paths]],
         )
         if self.paths.metadata.editables:
             install_command = ex.uv.pip.install(

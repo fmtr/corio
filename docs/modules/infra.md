@@ -77,7 +77,13 @@ Before running tests, the release workflow generates tox environments from the t
 test_envs = true
 ```
 
-Each `tests/<module>/` package can contain multiple `test_*.py` files. Pytest receives the package directory and collects its test modules recursively.
+Each `tests/<module>/` package can contain multiple `test_*.py` files. By default, pytest receives the package directory and collects its test modules recursively. To run selected files instead, pass them after `--`, for example:
+
+```bash
+tox run -e api.dev -- tests/api/test_client.py tests/api/test_routes.py
+```
+
+Each path is passed to pytest as a separate argument.
 
 Per-module environments are named `<module>.dev` and `<module>.prod`. Development environments use the source checkout and local editable dependencies; production environments install the package. The generated production environments make up tox's default `env_list`, which is what the release workflow runs. Development environment names are recorded in `[tool.corio.test-envs].dev` for source-tree testing.
 
