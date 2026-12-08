@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,7 +29,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -283,6 +283,8 @@
   
     
     
+      
+        
       
         
       
@@ -1799,6 +1801,34 @@
     
   
     2.21.11
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.12
   
 
     
@@ -4209,18 +4239,18 @@
 <h2 id="editable-packages">Editable packages</h2>
 <p>Record editable package identifiers in <code>[tool.corio.metadata]</code>:</p>
 <div class="language-toml highlight"><pre><span></span><code><span class="k">[tool.corio.metadata]</span>
-<span class="n">editables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;package-name&gt;"</span><span class="p">]</span>
+<span class="n">editables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;&lt;package-name&gt;&quot;</span><span class="p">]</span>
 </code></pre></div>
 <p><code>PackagePaths().metadata.editables</code> exposes the configured identifiers. When <code>corio pyproject</code> generates a pre-release project's configuration, it sets uv's prerelease policy to <code>if-necessary</code> globally and for each editable package. This prefers stable dependencies while allowing prereleases where required. For stable projects, it removes those generated prerelease settings.</p>
 <h2 id="examples">Examples</h2>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">corio</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"settings.yaml"</span><span class="p">)</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;settings.yaml&quot;</span><span class="p">)</span>
 <span class="n">config</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">read_data</span><span class="p">()</span>  <span class="c1"># same as read_yaml() here</span>
 
-<span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"build/runtime.toml"</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">&quot;build/runtime.toml&quot;</span><span class="p">)</span>
 <span class="n">out</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdirf</span><span class="p">()</span>
-<span class="n">out</span><span class="o">.</span><span class="n">write_data</span><span class="p">({</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"corio"</span><span class="p">,</span> <span class="s2">"enabled"</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
+<span class="n">out</span><span class="o">.</span><span class="n">write_data</span><span class="p">({</span><span class="s2">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;corio&quot;</span><span class="p">,</span> <span class="s2">&quot;enabled&quot;</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
 <span class="n">runtime</span> <span class="o">=</span> <span class="n">out</span><span class="o">.</span><span class="n">read_data</span><span class="p">()</span>
 </code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">corio</span><span class="w"> </span><span class="kn">import</span> <span class="n">PackagePaths</span>
@@ -4232,7 +4262,7 @@
 </code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">corio</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
-<span class="n">path_secrets</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">find_up</span><span class="p">(</span><span class="s2">".secrets.yml"</span><span class="p">)</span>
+<span class="n">path_secrets</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">find_up</span><span class="p">(</span><span class="s2">&quot;.secrets.yml&quot;</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">path_secrets</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="serializer-methods">Serializer Methods</h2>
@@ -4292,10 +4322,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

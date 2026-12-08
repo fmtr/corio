@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,7 +29,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -283,6 +283,8 @@
   
     
     
+      
+        
       
         
       
@@ -1799,6 +1801,34 @@
     
   
     2.21.11
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.12
   
 
     
@@ -4149,7 +4179,7 @@
 <li><code>EncryptorValuesSelect</code>: selective node encryption using path-match patterns</li>
 </ul>
 <p>Install:</p>
-<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"corio[encrypt]"</span><span class="w"> </span>--upgrade
+<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;corio[encrypt]&quot;</span><span class="w"> </span>--upgrade
 </code></pre></div>
 <h2 id="behavior">Behavior</h2>
 <ul>
@@ -4161,11 +4191,11 @@
 <div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">corio</span><span class="w"> </span><span class="kn">import</span> <span class="n">encrypt</span>
 
 <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"service"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"token"</span><span class="p">:</span> <span class="s2">"abc"</span><span class="p">,</span> <span class="s2">"region"</span><span class="p">:</span> <span class="s2">"eu"</span><span class="p">},</span>
-    <span class="s2">"db"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"password"</span><span class="p">:</span> <span class="s2">"secret"</span><span class="p">,</span> <span class="s2">"port"</span><span class="p">:</span> <span class="mi">5432</span><span class="p">},</span>
+    <span class="s2">&quot;service&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;token&quot;</span><span class="p">:</span> <span class="s2">&quot;abc&quot;</span><span class="p">,</span> <span class="s2">&quot;region&quot;</span><span class="p">:</span> <span class="s2">&quot;eu&quot;</span><span class="p">},</span>
+    <span class="s2">&quot;db&quot;</span><span class="p">:</span> <span class="p">{</span><span class="s2">&quot;password&quot;</span><span class="p">:</span> <span class="s2">&quot;secret&quot;</span><span class="p">,</span> <span class="s2">&quot;port&quot;</span><span class="p">:</span> <span class="mi">5432</span><span class="p">},</span>
 <span class="p">}</span>
 
-<span class="n">enc</span> <span class="o">=</span> <span class="n">encrypt</span><span class="o">.</span><span class="n">EncryptorValuesSelect</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="p">[</span><span class="s2">"service/token"</span><span class="p">,</span> <span class="s2">"db/password"</span><span class="p">])</span>
+<span class="n">enc</span> <span class="o">=</span> <span class="n">encrypt</span><span class="o">.</span><span class="n">EncryptorValuesSelect</span><span class="p">(</span><span class="n">nodes</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;service/token&quot;</span><span class="p">,</span> <span class="s2">&quot;db/password&quot;</span><span class="p">])</span>
 <span class="n">cipher</span> <span class="o">=</span> <span class="n">enc</span><span class="o">.</span><span class="n">encrypt</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
 <span class="n">plain</span> <span class="o">=</span> <span class="n">enc</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">cipher</span><span class="p">)</span>
 </code></pre></div>
@@ -4220,10 +4250,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

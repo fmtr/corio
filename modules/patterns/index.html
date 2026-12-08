@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,7 +29,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
 
@@ -283,6 +283,8 @@
   
     
     
+      
+        
       
         
       
@@ -1799,6 +1801,34 @@
     
   
     2.21.11
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.12/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.12
   
 
     
@@ -4171,7 +4201,7 @@
 <li><code>Transformer</code>: compiles many rules into one expression and applies one-pass or recursive rewrite</li>
 </ul>
 <p>Install:</p>
-<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"corio[patterns]"</span><span class="w"> </span>--upgrade
+<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;corio[patterns]&quot;</span><span class="w"> </span>--upgrade
 </code></pre></div>
 <h2 id="why-use-it">Why Use It</h2>
 <p>Use this when dictionary-style lookups are not enough and you need:</p>
@@ -4194,12 +4224,12 @@
 
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">HostKey</span><span class="p">(</span><span class="n">patterns</span><span class="o">.</span><span class="n">Key</span><span class="p">):</span>
-    <span class="n">FILLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"sub"</span><span class="p">:</span> <span class="sa">r</span><span class="s2">"[a-z0-9-]+"</span><span class="p">}</span>
+    <span class="n">FILLS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;sub&quot;</span><span class="p">:</span> <span class="sa">r</span><span class="s2">&quot;[a-z0-9-]+&quot;</span><span class="p">}</span>
     <span class="n">host</span><span class="p">:</span> <span class="nb">str</span>
 
 
 <span class="n">rules</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="n">patterns</span><span class="o">.</span><span class="n">Item</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">HostKey</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="sa">r</span><span class="s2">"</span><span class="si">{sub}</span><span class="s2">\.example\.com"</span><span class="p">),</span> <span class="n">target</span><span class="o">=</span><span class="n">HostKey</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="sa">r</span><span class="s2">"edge-</span><span class="si">{sub}</span><span class="s2">.example.net"</span><span class="p">)),</span>
+    <span class="n">patterns</span><span class="o">.</span><span class="n">Item</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">HostKey</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="sa">r</span><span class="s2">&quot;</span><span class="si">{sub}</span><span class="s2">\.example\.com&quot;</span><span class="p">),</span> <span class="n">target</span><span class="o">=</span><span class="n">HostKey</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="sa">r</span><span class="s2">&quot;edge-</span><span class="si">{sub}</span><span class="s2">.example.net&quot;</span><span class="p">)),</span>
 <span class="p">]</span>
 
 <span class="n">tx</span> <span class="o">=</span> <span class="n">patterns</span><span class="o">.</span><span class="n">Transformer</span><span class="p">(</span><span class="n">items</span><span class="o">=</span><span class="n">rules</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -4254,10 +4284,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
