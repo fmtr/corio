@@ -202,6 +202,62 @@ class Base(Generic[T], ft.Column):
         )
         return theme
 
+    @function.ccp
+    def secret_key(cls) -> str:
+        """
+
+        Initialize the Flet secret environment variable on first access.
+
+        """
+        key = env.get(cls.SECRET_KEY_KEY, default=None) or os.urandom(12).hex()
+        os.environ[cls.SECRET_KEY_KEY] = key
+        return key
+
+    @classmethod
+    def log_launch(cls, url: str) -> None:
+        """
+
+        Log the URL where the interface is starting.
+
+        """
+        logger.info(f'Launching {cls.metadata.name} at {url}')
+
+    @classmethod
+    async def serve(cls, main=None):
+        """
+
+        Start the web interface inside an existing event loop and return its server handle.
+
+        """
+        import asyncio
+
+        import uvicorn
+        from flet_web.fastapi.serve_fastapi_web_app import WebServerHandle, get_fastapi_web_app
+
+        cls.prep_assets()
+        cls.secret_key
+        app = get_fastapi_web_app(
+            main=main or cls.new,
+            before_main=None,
+            page_name=cls.ROUTE_ROOT,
+            assets_dir=str(cls.PATH_ASSETS),
+            upload_dir=cls.PATH_UPLOADS,
+        )
+        route = cls.ROUTE_ROOT.rstrip('/')
+        url = f'http://{cls.HOST}:{cls.PORT}{route}'
+        app.router.add_event_handler('startup', lambda: cls.log_launch(url))
+        config = uvicorn.Config(
+            app,
+            host=cls.HOST,
+            port=cls.PORT,
+            ws='websockets-sansio',
+            log_config=None,
+            access_log=False,
+        )
+        server = uvicorn.Server(config)
+        serve_task = asyncio.create_task(server.serve())
+        return WebServerHandle(page_url=url, server=server, serve_task=serve_task)
+
     @classmethod
     def launch(cls):
         """
@@ -215,10 +271,9 @@ class Base(Generic[T], ft.Column):
         else:
             url = f'http://{cls.HOST}:{cls.PORT}'
 
-        if not env.get(cls.SECRET_KEY_KEY, default=None):
-            os.environ["FLET_SECRET_KEY"] = os.urandom(12).hex()
+        cls.secret_key
 
-        logger.info(f"Launching {cls.metadata.name} at {url}")
+        cls.log_launch(url)
         cls.prep_assets()
         ft.run(
             cls.new,
