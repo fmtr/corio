@@ -5,6 +5,8 @@ import re
 from contextlib import asynccontextmanager
 from functools import cached_property
 
+from fastapi.testclient import TestClient
+
 from corio import api
 
 
@@ -70,6 +72,20 @@ class ChildTool(api.endpoint.Tool):
 class ParentTool(api.endpoint.Tool):
     async def run(self):
         return dict(parent="ok")
+
+
+def test_instrumented_api_starts_and_serves_requests():
+    instance = api.Base()
+
+    @instance.app.get('/ready')
+    async def ready():
+        return {'ready': True}
+
+    with TestClient(instance.app) as client:
+        response = client.get('/ready')
+
+    assert response.status_code == 200
+    assert response.json() == {'ready': True}
 
 
 def test_default_listener_is_loopback():

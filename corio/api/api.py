@@ -74,6 +74,9 @@ class Base(ListenerMixin):
             lifespan=self.lifespan,
             description=self.description,
         )
+        # FastAPI 0.166 resolves lifespan dependencies without a request, which
+        # crashes Logfire's instrumentation. Remove the FastAPI pin in pyproject.toml
+        # once https://github.com/pydantic/logfire/pull/3028 ships.
         logger.instrument_fastapi(self.app)
 
         self.endpoints = ilist[api.endpoint.Base]()

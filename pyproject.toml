@@ -12,7 +12,7 @@ keywords = []
 [project.optional-dependencies]
 "path.search" = ["ripgrep-rs"]
 compute = ["torch>=2.12", "torchvision", "torchaudio"]
-dev = ["logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydevd-pycharm~=261.26222.68", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "beanie", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2", "qdrant-client", "ripgrep-rs", "flet[all]>=1.1.0", "flet-video", "flet-webview"]
+dev = ["logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydevd-pycharm~=261.26222.68", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "beanie", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi==0.165.2", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2", "qdrant-client", "ripgrep-rs", "flet[all]>=1.1.0", "flet-video", "flet-webview"]
 test = ["pytest", "pytest-cov", "pytest-asyncio"]
 yml = ["yamlscript>=0.2.20", "pyyaml"]
 yaml = ["yamlscript>=0.2.20", "pyyaml"]
@@ -28,8 +28,8 @@ spaces = ["tinynetrc"]
 netrc = ["tinynetrc"]
 hfh = ["huggingface_hub"]
 merging = ["deepmerge"]
-api = ["fastapi", "uvicorn[standard]", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydantic", "pydantic-extra-types", "pycountry", "logfire[fastapi]", "httpx"]
-"api.mcp" = ["fastapi", "uvicorn[standard]", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydantic", "pydantic-extra-types", "pycountry", "logfire[fastapi]", "httpx", "fastmcp"]
+api = ["fastapi==0.165.2", "uvicorn[standard]", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydantic", "pydantic-extra-types", "pycountry", "logfire[fastapi]", "httpx"]
+"api.mcp" = ["fastapi==0.165.2", "uvicorn[standard]", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydantic", "pydantic-extra-types", "pycountry", "logfire[fastapi]", "httpx", "fastmcp"]
 dm = ["pydantic", "pydantic-extra-types", "pycountry"]
 ai = ["peft", "transformers[sentencepiece]", "torchvision", "torchaudio", "pydantic", "pydantic-extra-types", "pycountry"]
 "openai.api" = ["openai"]
@@ -66,14 +66,14 @@ ha = ["dotenv"]
 "ha.api" = ["dotenv", "homeassistant_api", "aiohasupervisor"]
 doc = ["mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight"]
 youtube = ["pytubefix"]
-infra = ["logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2"]
+infra = ["logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi==0.165.2", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2"]
 vcs = ["pygit2"]
 tasmota = ["decode-config", "esptool"]
 encrypt = ["pyrage"]
 secrets = ["pyrage", "dotenv", "yamlscript>=0.2.20", "pyyaml", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "pygit2"]
 sec = ["pyrage", "dotenv", "yamlscript>=0.2.20", "pyyaml", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "pygit2"]
 cli = ["pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk"]
-all = ["ripgrep-rs", "torch>=2.12", "torchvision", "torchaudio", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydevd-pycharm~=261.26222.68", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "beanie", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2", "qdrant-client", "flet[all]>=1.1.0", "flet-video", "flet-webview", "dask[bag]", "distributed", "bokeh", "tokenizers", "faker", "sre_yield", "contexttimer", "Unidecode", "tinynetrc", "huggingface_hub", "fastmcp", "peft", "transformers[sentencepiece]", "openai", "sentence_transformers", "pandas", "tabulate", "openpyxl", "odfpy", "deepdiff", "ranx", "html2text", "google-auth", "google-auth-oauthlib", "google-auth-httplib2", "google-api-python-client", "diskcache", "cachetools", "pymupdf", "pymupdf4llm", "appdirs", "filetype", "dnspython[doh]", "regex", "playwright==1.64.1", "qdrant-client[fastembed]", "flagembedding", "aiomqtt", "av", "homeassistant_api", "aiohasupervisor", "pytubefix", "decode-config", "esptool"]
+all = ["ripgrep-rs", "torch>=2.12", "torchvision", "torchaudio", "logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydevd-pycharm~=261.26222.68", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "beanie", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi==0.165.2", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2", "qdrant-client", "flet[all]>=1.1.0", "flet-video", "flet-webview", "dask[bag]", "distributed", "bokeh", "tokenizers", "faker", "sre_yield", "contexttimer", "Unidecode", "tinynetrc", "huggingface_hub", "fastmcp", "peft", "transformers[sentencepiece]", "openai", "sentence_transformers", "pandas", "tabulate", "openpyxl", "odfpy", "deepdiff", "ranx", "html2text", "google-auth", "google-auth-oauthlib", "google-auth-httplib2", "google-api-python-client", "diskcache", "cachetools", "pymupdf", "pymupdf4llm", "appdirs", "filetype", "dnspython[doh]", "regex", "playwright==1.64.1", "qdrant-client[fastembed]", "flagembedding", "aiomqtt", "av", "homeassistant_api", "aiohasupervisor", "pytubefix", "decode-config", "esptool"]
 
 [[project.authors]]
 name = "Frontmatter AI"
@@ -123,7 +123,7 @@ spaces = ["netrc"]
 netrc = ["tinynetrc"]
 hfh = ["huggingface_hub"]
 merging = ["deepmerge"]
-api = ["fastapi", "uvicorn[standard]", "logging", "dm", "logfire[fastapi]", "httpx"]
+api = ["fastapi==0.165.2", "uvicorn[standard]", "logging", "dm", "logfire[fastapi]", "httpx"]
 "api.mcp" = ["api", "fastmcp"]
 dm = ["pydantic", "pydantic-extra-types", "pycountry"]
 ai = ["peft", "transformers[sentencepiece]", "torchvision", "torchaudio", "dm"]
@@ -198,7 +198,7 @@ env_list = ["api.prod", "caching.prod", "datatype.prod", "db.prod", "dhcp.prod",
 
 [tool.tox.env."api.dev"]
 description = "Run api tests."
-deps = ["cached-classproperty", "certifi>=2026.10.23", "fastapi", "fastmcp", "httpx", "logfire", "logfire[fastapi]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pycountry", "pydantic", "pydantic-extra-types", "pytest", "pytest-asyncio", "pytest-cov", "semver", "uvicorn[standard]"]
+deps = ["cached-classproperty", "certifi>=2026.10.23", "fastapi==0.165.2", "fastmcp", "httpx", "logfire", "logfire[fastapi]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pycountry", "pydantic", "pydantic-extra-types", "pytest", "pytest-asyncio", "pytest-cov", "semver", "uvicorn[standard]"]
 commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["corio/tests/api"], extend = true}]]
 skip_install = true
 
@@ -276,7 +276,7 @@ skip_install = true
 
 [tool.tox.env."infra.dev"]
 description = "Run infra tests."
-deps = ["build", "cached-classproperty", "certifi>=2026.10.23", "deepmerge", "dotenv", "fastapi", "httpx", "httpx_retries", "logfire", "logfire[fastapi]", "logfire[httpx]", "mike", "mkdocs", "mkdocs-include-dir-to-nav", "mkdocs-material", "mkdocs-nav-weight", "mkdocstrings[python]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "packaging", "pycountry", "pydantic", "pydantic-extra-types", "pydantic-settings", "pygit2", "pyrage", "pytest", "pytest-asyncio", "pytest-cov", "python-on-whales", "pyyaml", "semver", "setuptools", "tappack>=1.0.2", "tomlkit", "twine", "uvicorn[standard]", "yamlscript>=0.2.20"]
+deps = ["build", "cached-classproperty", "certifi>=2026.10.23", "deepmerge", "dotenv", "fastapi==0.165.2", "httpx", "httpx_retries", "logfire", "logfire[fastapi]", "logfire[httpx]", "mike", "mkdocs", "mkdocs-include-dir-to-nav", "mkdocs-material", "mkdocs-nav-weight", "mkdocstrings[python]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "packaging", "pycountry", "pydantic", "pydantic-extra-types", "pydantic-settings", "pygit2", "pyrage", "pytest", "pytest-asyncio", "pytest-cov", "python-on-whales", "pyyaml", "semver", "setuptools", "tappack>=1.0.2", "tomlkit", "twine", "uvicorn[standard]", "yamlscript>=0.2.20"]
 commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["corio/tests/infra"], extend = true}]]
 skip_install = true
 
@@ -396,7 +396,7 @@ skip_install = true
 
 [tool.tox.env."api.prod"]
 description = "Run api tests."
-deps = ["fastapi", "fastmcp", "httpx", "logfire", "logfire[fastapi]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pycountry", "pydantic", "pydantic-extra-types", "pytest", "pytest-asyncio", "pytest-cov", "uvicorn[standard]"]
+deps = ["fastapi==0.165.2", "fastmcp", "httpx", "logfire", "logfire[fastapi]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pycountry", "pydantic", "pydantic-extra-types", "pytest", "pytest-asyncio", "pytest-cov", "uvicorn[standard]"]
 commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["corio/tests/api"], extend = true}]]
 
 [tool.tox.env."caching.prod"]
@@ -461,7 +461,7 @@ commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["c
 
 [tool.tox.env."infra.prod"]
 description = "Run infra tests."
-deps = ["build", "deepmerge", "dotenv", "fastapi", "httpx", "httpx_retries", "logfire", "logfire[fastapi]", "logfire[httpx]", "mike", "mkdocs", "mkdocs-include-dir-to-nav", "mkdocs-material", "mkdocs-nav-weight", "mkdocstrings[python]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "packaging", "pycountry", "pydantic", "pydantic-extra-types", "pydantic-settings", "pygit2", "pyrage", "pytest", "pytest-asyncio", "pytest-cov", "python-on-whales", "pyyaml", "setuptools", "tappack>=1.0.2", "tomlkit", "twine", "uvicorn[standard]", "yamlscript>=0.2.20"]
+deps = ["build", "deepmerge", "dotenv", "fastapi==0.165.2", "httpx", "httpx_retries", "logfire", "logfire[fastapi]", "logfire[httpx]", "mike", "mkdocs", "mkdocs-include-dir-to-nav", "mkdocs-material", "mkdocs-nav-weight", "mkdocstrings[python]", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "packaging", "pycountry", "pydantic", "pydantic-extra-types", "pydantic-settings", "pygit2", "pyrage", "pytest", "pytest-asyncio", "pytest-cov", "python-on-whales", "pyyaml", "setuptools", "tappack>=1.0.2", "tomlkit", "twine", "uvicorn[standard]", "yamlscript>=0.2.20"]
 commands = [["python", "-m", "pytest", "-q", {replace = "posargs", default = ["corio/tests/infra"], extend = true}]]
 
 [tool.tox.env."inherit.prod"]
@@ -564,4 +564,4 @@ requires = ["setuptools>=82", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [dependency-groups]
-dev = ["logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydevd-pycharm~=261.26222.68", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "beanie", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2", "qdrant-client", "ripgrep-rs", "flet[all]>=1.1.0", "flet-video", "flet-webview"]
+dev = ["logfire", "opentelemetry-exporter-otlp-proto-http", "opentelemetry-sdk", "pydevd-pycharm~=261.26222.68", "pydantic-settings", "pydantic", "pydantic-extra-types", "pycountry", "yamlscript>=0.2.20", "pyyaml", "beanie", "setuptools", "mkdocs", "mkdocs-material", "mkdocstrings[python]", "mike", "mkdocs-include-dir-to-nav", "mkdocs-nav-weight", "build", "twine", "packaging", "pygit2", "python-on-whales", "deepmerge", "httpx", "httpx_retries", "logfire[httpx]", "fastapi==0.165.2", "uvicorn[standard]", "logfire[fastapi]", "tomlkit", "pyrage", "dotenv", "pytest", "pytest-cov", "pytest-asyncio", "tappack>=1.0.2", "qdrant-client", "ripgrep-rs", "flet[all]>=1.1.0", "flet-video", "flet-webview"]
