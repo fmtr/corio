@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -29,7 +29,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
       
       
 
@@ -283,6 +283,8 @@
   
     
     
+      
+        
       
         
       
@@ -1829,6 +1831,34 @@
     
   
     2.21.12
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.13
   
 
     
@@ -4201,7 +4231,7 @@
 <li><code>to_df</code>: quick conversion to tabular representation (<code>tabular</code> extra needed there)</li>
 </ul>
 <p>Install:</p>
-<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">&quot;corio[dm]&quot;</span><span class="w"> </span>--upgrade
+<div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"corio[dm]"</span><span class="w"> </span>--upgrade
 </code></pre></div>
 <h2 id="typical-model-pattern">Typical Model Pattern</h2>
 <div class="language-python highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">corio</span><span class="w"> </span><span class="kn">import</span> <span class="n">dm</span>
@@ -4212,7 +4242,7 @@
     <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
 
 
-<span class="n">user</span> <span class="o">=</span> <span class="n">User</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="s1">&#39;{&quot;id&quot;: 1, &quot;name&quot;: &quot;Ada&quot;}&#39;</span><span class="p">)</span>
+<span class="n">user</span> <span class="o">=</span> <span class="n">User</span><span class="o">.</span><span class="n">model_validate_json</span><span class="p">(</span><span class="s1">'{"id": 1, "name": "Ada"}'</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="field-class-pattern">Field Class Pattern</h2>
 <p><code>dm.Field</code> is useful when you want reusable field components across multiple models:</p>
@@ -4221,7 +4251,7 @@
 
 <span class="k">class</span><span class="w"> </span><span class="nc">FieldName</span><span class="p">(</span><span class="n">dm</span><span class="o">.</span><span class="n">Field</span><span class="p">):</span>
     <span class="n">ANNOTATION</span> <span class="o">=</span> <span class="nb">str</span>
-    <span class="n">DESCRIPTION</span> <span class="o">=</span> <span class="s2">&quot;Human-readable user name.&quot;</span>
+    <span class="n">DESCRIPTION</span> <span class="o">=</span> <span class="s2">"Human-readable user name."</span>
 
 
 <span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">(</span><span class="n">dm</span><span class="o">.</span><span class="n">Base</span><span class="p">):</span>
@@ -4280,10 +4310,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   </body>

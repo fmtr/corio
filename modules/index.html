@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
     
     
       
@@ -29,7 +29,7 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/main.ec1eaa64.min.css">
       
       
 
@@ -283,6 +283,8 @@
   
     
     
+      
+        
       
         
       
@@ -1829,6 +1831,34 @@
     
   
     2.21.12
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../changelog/2.21.13/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.13
   
 
     
@@ -4052,36 +4082,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#shared-top-level-exports" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Shared Top-Level Exports
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#other-packages" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Other Packages
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -4101,7 +4101,7 @@
 
 
 <h1 id="modules-overview">Modules Overview</h1>
-<p>This table maps friendly imports from <code>corio.__init__</code> to docs pages and required extras.</p>
+<p>Find modules and shared exports by what they do, how to import them, and which extras they need.</p>
 <p><code>Extra(s)</code> refers to <code>tool.corio.dependencies</code> in <code>pyproject.toml</code>.</p>
 <table>
 <thead>
@@ -4109,6 +4109,7 @@
 <th>Friendly import</th>
 <th>Extra(s)</th>
 <th>Reference</th>
+<th>What it does</th>
 </tr>
 </thead>
 <tbody>
@@ -4116,323 +4117,418 @@
 <td><code>from corio import ai</code></td>
 <td><code>ai</code></td>
 <td><a href="ai/">ai</a></td>
+<td>Batch model inference requests dynamically or run them in bulk.</td>
 </tr>
 <tr>
 <td><code>from corio import aio</code></td>
 <td>-</td>
 <td><a href="aio/">aio</a></td>
+<td>Ensure an asyncio event loop is available.</td>
 </tr>
 <tr>
 <td><code>from corio import api</code></td>
 <td><code>api</code></td>
 <td><a href="api/">api</a></td>
+<td>Define FastAPI endpoints as classes and launch them as a service.</td>
 </tr>
 <tr>
 <td><code>from corio import augmentation</code></td>
 <td><code>augmentation</code></td>
 <td><a href="augmentation/">augmentation</a></td>
+<td>Data augmentation stub; not a full augmentation pipeline.</td>
 </tr>
 <tr>
 <td><code>from corio import av</code></td>
 <td><code>av</code></td>
 <td><a href="av/">av</a></td>
+<td>Open media and work with audio frames and resampling via PyAV.</td>
 </tr>
 <tr>
 <td><code>from corio import caching</code></td>
 <td><code>caching</code></td>
 <td><a href="caching/">caching</a></td>
+<td>Cache results on disk or use a time-aware LRU cache.</td>
 </tr>
 <tr>
 <td><code>from corio import dataclass</code></td>
 <td>-</td>
 <td><a href="dataclass/">dataclass</a></td>
+<td>Inspect dataclass fields and filter them by metadata.</td>
 </tr>
 <tr>
 <td><code>from corio import datatype</code></td>
 <td>-</td>
 <td><a href="datatype/">datatype</a></td>
+<td>Coerce booleans and check for numeric values, NaN, or optional types.</td>
 </tr>
 <tr>
 <td><code>from corio import db</code></td>
 <td><code>db</code> / <code>db.document</code></td>
 <td><a href="db/">db</a></td>
+<td>Database integrations, including document models and filtered Qdrant chunk retrieval.</td>
 </tr>
 <tr>
 <td><code>from corio import debug</code></td>
 <td><code>debug</code></td>
 <td><a href="debug/">debug</a></td>
+<td>Trace execution or drop into an interactive debug shell.</td>
 </tr>
 <tr>
 <td><code>from corio import dm</code></td>
 <td><code>dm</code></td>
 <td><a href="dm/">dm</a></td>
+<td>Define Pydantic models for parsing, validating, and serializing data.</td>
 </tr>
 <tr>
 <td><code>from corio import dns</code></td>
 <td><code>dns</code></td>
 <td><a href="dns/">dns</a></td>
+<td>Build DNS resolvers and proxies with UDP serving, caching, and DNS-over-HTTPS upstreams.</td>
 </tr>
 <tr>
 <td><code>from corio import docker</code></td>
 <td><code>docker.client</code></td>
 <td><a href="docker/">docker</a></td>
+<td>Docker client integration for infrastructure tooling.</td>
 </tr>
 <tr>
 <td><code>from corio import dt</code></td>
 <td>-</td>
 <td><a href="dt/">dt</a></td>
+<td>Get the current UTC time or timezone-aware datetime bounds.</td>
 </tr>
 <tr>
 <td><code>from corio import encrypt</code></td>
 <td><code>encrypt</code></td>
 <td><a href="encrypt/">encrypt</a></td>
+<td>Encrypt whole payloads or selected fields with age while preserving surrounding structure.</td>
 </tr>
 <tr>
 <td><code>from corio import env</code></td>
 <td>- (<code>env.io</code> for dotenv helpers)</td>
 <td><a href="env/">env</a></td>
+<td>Read environment variables as typed values, with optional dotenv support.</td>
 </tr>
 <tr>
 <td><code>from corio import function</code></td>
 <td>-</td>
 <td><a href="function/">function</a></td>
+<td>Repack positional and keyword arguments or build decorators for methods.</td>
 </tr>
 <tr>
 <td><code>from corio import google_api</code></td>
 <td><code>google.api</code></td>
 <td><a href="google_api/">google_api</a></td>
+<td>Authenticate Google API clients, including Gmail and YouTube.</td>
 </tr>
 <tr>
 <td><code>from corio import ha</code></td>
 <td><code>ha</code> (<code>ha.api</code> for API/supervisor extras)</td>
 <td><a href="ha/">ha</a></td>
+<td>Home Assistant utilities, with optional API and Supervisor integrations.</td>
 </tr>
 <tr>
 <td><code>from corio import hash</code></td>
 <td>-</td>
 <td><a href="hash/">hash</a></td>
+<td>Map strings to readable hashes, integers, or values in the unit interval.</td>
 </tr>
 <tr>
 <td><code>from corio import hfh</code></td>
 <td><code>hfh</code></td>
 <td><a href="hfh/">hfh</a></td>
+<td>Cache Hugging Face models locally and find their cached paths by tag.</td>
 </tr>
 <tr>
 <td><code>from corio import markup</code></td>
 <td><code>html</code></td>
 <td><a href="markup/">markup</a></td>
+<td>Extract plain text from HTML.</td>
 </tr>
 <tr>
 <td><code>from corio import https</code></td>
 <td><code>http</code></td>
 <td><a href="https/">https</a></td>
+<td>Make sync or async HTTP requests with instrumentation and retries.</td>
 </tr>
 <tr>
 <td><code>from corio import import_</code></td>
 <td>-</td>
 <td><a href="import/">import</a></td>
+<td>Handle missing optional dependencies at import time.</td>
 </tr>
 <tr>
 <td><code>from corio import infra</code></td>
 <td><code>infra</code></td>
 <td><a href="infra/">infra</a></td>
+<td>Build and release Python packages and Tasmota Berry projects.</td>
 </tr>
 <tr>
 <td><code>from corio import inherit</code></td>
 <td>-</td>
 <td><a href="inherit/">inherit</a></td>
+<td>Wrap an existing object, overriding selected methods and delegating the rest.</td>
 </tr>
 <tr>
 <td><code>from corio import interface</code></td>
 <td><code>interface</code></td>
 <td><a href="interface/">interface</a></td>
+<td>Build Flet apps with lifecycle hooks and typed context.</td>
 </tr>
 <tr>
 <td><code>from corio import iterator</code></td>
 <td>-</td>
 <td><a href="iterator/">iterator</a></td>
+<td>Flatten nested iterables and reshape values into lists or dictionaries.</td>
 </tr>
 <tr>
 <td><code>from corio import jsn</code></td>
 <td>-</td>
 <td><a href="jsn/">jsn</a></td>
+<td>Parse JSON and serialize it with human-readable defaults.</td>
 </tr>
 <tr>
 <td><code>from corio import logs</code></td>
 <td><code>logging</code></td>
 <td><a href="logs/">logs</a></td>
+<td>Configure application logging and export traces, metrics, and logs over OTLP.</td>
 </tr>
 <tr>
 <td><code>from corio import merging</code></td>
 <td><code>merging</code></td>
 <td><a href="merging/">merging</a></td>
+<td>Recursively merge nested data, such as layered configuration.</td>
 </tr>
 <tr>
 <td><code>from corio import metric</code></td>
 <td><code>metric</code></td>
 <td><a href="metric/">metric</a></td>
+<td>Flag pandas scores within a relative cutoff of the maximum.</td>
 </tr>
 <tr>
 <td><code>from corio import mqtt</code></td>
 <td><code>mqtt</code></td>
 <td><a href="mqtt/">mqtt</a></td>
+<td>Configure async MQTT clients and Last Will messages.</td>
 </tr>
 <tr>
 <td><code>from corio import name</code></td>
 <td>-</td>
 <td><a href="name/">name</a></td>
+<td>Generate memorable random two-word names.</td>
 </tr>
 <tr>
 <td><code>from corio import net</code></td>
 <td>-</td>
 <td><a href="net/">net</a></td>
+<td>Represent and format MAC addresses.</td>
 </tr>
 <tr>
 <td><code>from corio import netrc</code></td>
 <td><code>netrc</code></td>
 <td><a href="netrc/">netrc</a></td>
+<td>Read and update host credentials in <code>.netrc</code>.</td>
 </tr>
 <tr>
 <td><code>from corio import openai</code></td>
 <td><code>openai.api</code></td>
 <td><a href="openai/">openai</a></td>
+<td>Create an OpenAI client or get a text response from a prompt.</td>
 </tr>
 <tr>
 <td><code>from corio import packaging</code></td>
 <td>-</td>
 <td><a href="packaging/">packaging</a></td>
+<td>Utilities for working with Python packages.</td>
 </tr>
 <tr>
 <td><code>from corio import parallel</code></td>
 <td><code>parallel</code></td>
 <td><a href="parallel/">parallel</a></td>
+<td>Apply a function across inputs with multiple workers.</td>
 </tr>
 <tr>
 <td><code>from corio import path</code></td>
 <td>- (<code>path.app</code>, <code>path.type</code> for extras)</td>
 <td><a href="path/">path</a></td>
+<td>Find package roots and app directories; read or write data by file extension.</td>
 </tr>
 <tr>
 <td><code>from corio import patterns</code></td>
 <td><code>patterns</code></td>
 <td><a href="patterns/">patterns</a></td>
+<td>Rewrite values with regex-driven rules, including recursive rewrites and loop detection.</td>
 </tr>
 <tr>
 <td><code>from corio import pdf</code></td>
 <td><code>pdf</code></td>
 <td><a href="pdf/">pdf</a></td>
+<td>Extract PDF text with page, block, line, span, and bounding-box structure.</td>
 </tr>
 <tr>
 <td><code>from corio import plat</code></td>
 <td>-</td>
 <td><a href="plat/">plat</a></td>
+<td>Detect whether code is running in Windows Subsystem for Linux.</td>
 </tr>
 <tr>
 <td><code>from corio import process</code></td>
 <td><code>process</code></td>
 <td><a href="process/">process</a></td>
+<td>Tie a child process's lifetime to a context manager.</td>
 </tr>
 <tr>
 <td><code>from corio import profiling</code></td>
 <td><code>profiling</code></td>
 <td><a href="profiling/">profiling</a></td>
+<td>Measure elapsed runtime with <code>Timer</code>.</td>
 </tr>
 <tr>
 <td><code>from corio import rand</code></td>
 <td>-</td>
 <td><a href="rand/">rand</a></td>
+<td>Sample with weights or on a log scale, and temporarily seed randomness.</td>
 </tr>
 <tr>
 <td><code>from corio import sec</code></td>
 <td><code>secrets</code></td>
 <td><a href="secrets/">secrets</a></td>
+<td>Encrypt and decrypt repo-local YAML secrets, optionally selecting fields by path.</td>
 </tr>
 <tr>
 <td><code>from corio import semantic</code></td>
 <td><code>semantic</code></td>
 <td><a href="semantic/">semantic</a></td>
+<td>Compare embeddings and search by semantic similarity.</td>
 </tr>
 <tr>
 <td><code>from corio import sets</code></td>
 <td><code>sets</code></td>
 <td><a href="sets/">sets</a></td>
+<td>Load typed settings from CLI arguments, environment variables, dotenv, and YAML.</td>
 </tr>
 <tr>
 <td><code>from corio import setup</code></td>
 <td><code>setup</code></td>
 <td><a href="setup/">setup</a></td>
+<td>Wrap Python package setup and build tasks.</td>
 </tr>
 <tr>
 <td><code>from corio import spaces</code></td>
 <td><code>spaces</code></td>
 <td><a href="spaces/">spaces</a></td>
+<td>Launch a Spaces app by installing its package from a private index via <code>.netrc</code>.</td>
 </tr>
 <tr>
 <td><code>from corio import strings</code></td>
 <td>-</td>
 <td><a href="strings/">strings</a></td>
+<td>Format and transform strings, including multiline text.</td>
 </tr>
 <tr>
 <td><code>from corio import tabular</code></td>
 <td><code>tabular</code></td>
 <td><a href="tabular/">tabular</a></td>
+<td>Format DataFrames and read or write tabular data.</td>
 </tr>
 <tr>
 <td><code>from corio import toml</code></td>
 <td>-</td>
 <td><a href="toml/">toml</a></td>
+<td>Parse and serialize TOML configuration.</td>
 </tr>
 <tr>
 <td><code>from corio import tokenization</code></td>
 <td><code>tokenization</code></td>
 <td><a href="tokenization/">tokenization</a></td>
+<td>Configure and train text tokenizers.</td>
 </tr>
 <tr>
 <td><code>from corio import unicode</code></td>
 <td><code>unicode</code></td>
 <td><a href="unicode/">unicode</a></td>
+<td>Decode and normalize Unicode text.</td>
 </tr>
 <tr>
 <td><code>from corio import vcs</code></td>
 <td><code>vcs</code></td>
 <td><a href="vcs/">vcs</a></td>
+<td>Access Git repositories through <code>pygit2</code>.</td>
 </tr>
 <tr>
 <td><code>from corio import version</code></td>
 <td>-</td>
 <td><a href="version/">version</a></td>
+<td>Parse semantic version strings.</td>
 </tr>
 <tr>
 <td><code>from corio import webhook</code></td>
 <td><code>webhook</code></td>
 <td><a href="webhook/">webhook</a></td>
+<td>Send webhook requests through Corio's HTTP client.</td>
 </tr>
 <tr>
 <td><code>from corio import yml</code></td>
 <td><code>yaml</code></td>
 <td><a href="yml/">yml</a></td>
+<td>Read and write YAML and YAMLScript.</td>
 </tr>
 <tr>
 <td><code>from corio import youtube</code></td>
 <td><code>youtube</code></td>
 <td><a href="youtube/">youtube</a></td>
+<td>Fetch YouTube metadata and download audio streams.</td>
+</tr>
+<tr>
+<td><code>from corio import Path, PackagePaths, AppPaths</code></td>
+<td>- (<code>path.app</code> for <code>AppPaths</code>)</td>
+<td><a href="path/">path</a></td>
+<td>Read and write structured files, locate package roots, or resolve app directories.</td>
+</tr>
+<tr>
+<td><code>from corio import logger, Configurer</code></td>
+<td>-</td>
+<td><a href="logs/">logs</a></td>
+<td>Use the default logger or configure logging and telemetry for a package.</td>
+</tr>
+<tr>
+<td><code>from corio import Constants</code></td>
+<td>-</td>
+<td><a href="path/">path</a></td>
+<td>Reuse defaults for encoding, date formats, serialization, and environment keys.</td>
+</tr>
+<tr>
+<td><code>from corio import Client</code></td>
+<td><code>http</code></td>
+<td><a href="https/">https</a></td>
+<td>Make synchronous HTTP requests with retries and instrumentation.</td>
+</tr>
+<tr>
+<td><code>from corio import Timer</code></td>
+<td><code>profiling</code></td>
+<td><a href="profiling/">profiling</a></td>
+<td>Measure elapsed time for a code block.</td>
+</tr>
+<tr>
+<td><code>from corio import ContextProcess</code></td>
+<td><code>process</code></td>
+<td><a href="process/">process</a></td>
+<td>Manage a child process within a context block.</td>
+</tr>
+<tr>
+<td><code>from corio import merge</code></td>
+<td><code>merging</code></td>
+<td><a href="merging/">merging</a></td>
+<td>Recursively combine nested data, such as layered configs.</td>
+</tr>
+<tr>
+<td><code>from corio.shell import Expression, arg, ex, shell, val</code></td>
+<td>-</td>
+<td><a href="shell/">shell commands</a></td>
+<td>Compose shell expressions using a DSL and render them as quoted text or argument lists.</td>
 </tr>
 </tbody>
 </table>
-<h2 id="shared-top-level-exports">Shared Top-Level Exports</h2>
-<ul>
-<li><code>from corio import Path, PackagePaths, AppPaths</code> -&gt; <a href="path/">path</a></li>
-<li><code>from corio import logger, Configurer</code> -&gt; <a href="logs/">logs</a></li>
-<li><code>from corio import Constants</code> -&gt; <a href="path/">path</a></li>
-<li><code>from corio import Client</code> -&gt; <a href="https/">https</a></li>
-<li><code>from corio import Timer</code> -&gt; <a href="profiling/">profiling</a></li>
-<li><code>from corio import ContextProcess</code> -&gt; <a href="process/">process</a></li>
-<li><code>from corio import merge</code> -&gt; <a href="merging/">merging</a></li>
-</ul>
-<h2 id="other-packages">Other Packages</h2>
-<ul>
-<li><code>from corio.shell import Expression, arg, ex, shell, val</code> -&gt; <a href="shell/">shell commands</a></li>
-</ul>
 
 
 
@@ -4482,10 +4578,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.indexes", "content.code.annotate", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      <script src="../assets/javascripts/bundle.d7400e89.min.js"></script>
       
     
   </body>
