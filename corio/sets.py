@@ -2,6 +2,7 @@ import asyncio
 import inspect
 from dataclasses import dataclass
 
+from pydantic import ValidationError
 from pydantic_settings import (
     BaseSettings,
     CliSettingsSource,
@@ -75,6 +76,25 @@ class BaseCLI(BaseSettings, SubCommand):
     """Base settings class that reads configuration only from the CLI."""
 
     ENV_NESTED_DELIMITER: ClassVar = Constants.ENV_NESTED_DELIMITER
+
+    @classmethod
+    def launch_cli(cls):
+        """
+
+        Report invalid settings as usage errors before dispatching commands.
+
+        """
+        try:
+            settings = cls()
+        except ValidationError as error:
+            messages = []
+            for detail in error.errors(include_input=False, include_context=False, include_url=False):
+                location = '.'.join(map(str, detail['loc']))
+                message = detail['msg'].removeprefix('Value error, ')
+                messages.append(f'{location}: {message}' if location else message)
+            parser = CliSettingsSource(cls, cli_parse_args=False).root_parser
+            parser.error('\n'.join(messages))
+        return settings.launch()
 
     @classmethod
     def settings_customise_sources(

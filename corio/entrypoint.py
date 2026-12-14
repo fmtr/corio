@@ -137,8 +137,7 @@ class Cli(sets.Base, cli_parse_args=True):
 
 
 def main():
-    config = Cli()
-    config.launch()
+    Cli.launch_cli()
 
 
 if __name__ == "__main__":

@@ -29,5 +29,7 @@ class CLI(sets.Base, cli_parse_args=True):
     status: CliSubCommand[Status]
 
 
-CLI().launch()
+CLI.launch_cli()
 ```
+
+Use `launch_cli()` at the console entry point. It reports settings validation errors with usage on stderr and exits with status 2. It omits Pydantic input values; keep validator messages free of secrets. Direct construction still raises `ValidationError`, and errors raised while running a command are not treated as argument errors.
