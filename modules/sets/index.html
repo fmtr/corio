@@ -404,6 +404,8 @@
       
         
       
+        
+      
     
     
     
@@ -1859,6 +1861,34 @@
     
   
     2.21.13
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.21.14/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.21.14
   
 
     
@@ -4222,8 +4252,9 @@ Use <code>sets.BaseCLI</code> for models that should read CLI arguments and envi
     <span class="n">status</span><span class="p">:</span> <span class="n">CliSubCommand</span><span class="p">[</span><span class="n">Status</span><span class="p">]</span>
 
 
-<span class="n">CLI</span><span class="p">()</span><span class="o">.</span><span class="n">launch</span><span class="p">()</span>
+<span class="n">CLI</span><span class="o">.</span><span class="n">launch_cli</span><span class="p">()</span>
 </code></pre></div>
+<p>Use <code>launch_cli()</code> at the console entry point. It reports settings validation errors with usage on stderr and exits with status 2. It omits Pydantic input values; keep validator messages free of secrets. Direct construction still raises <code>ValidationError</code>, and errors raised while running a command are not treated as argument errors.</p>
 
 
 
