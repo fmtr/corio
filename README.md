@@ -136,7 +136,7 @@ Typed CLI models expose an async `run()` method. Synchronous entrypoints can use
 - `corio.infra`: release, docs, tox, and pyproject generation tooling.
 - `corio.db.search`: vector search helpers around qdrant and embeddings.
 - `corio.tabular`, `corio.semantic`, `corio.metric`: data and retrieval metrics helpers.
-- `corio.encrypt`, `corio.sec`: project secret and encryption workflows.
+- `corio.encrypt`: age encryption for payloads and selected values. For repository secret files, use [`blackwork`](https://fmtr.link/blackwork/doc).
 - `corio.ha`, `corio.dns`, `corio.mqtt`, `corio.webhook`: operations and home automation integrations.
 
 ## Documentation

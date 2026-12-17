@@ -61,14 +61,14 @@ def test_shell_command_chaining_examples():
 
     assert type(ex.docker) is Expression
     assert type(ex.docker.run_) is Expression
-    assert type(ex.corio.secrets.encrypt) is Expression
-    assert type(ex.corio.secrets.encrypt.active) is Subcommand
+    assert type(ex.example.cache.logs) is Expression
+    assert type(ex.example.cache.logs.active) is Subcommand
 
     assert str(ex.ls(-arg.h, "/")) == "ls -h /"
     assert str(ex("qemu-system-x86_64")(-arg.enable_kvm)) == "qemu-system-x86_64 -enable-kvm"
 
     assert str(ex.docker.run_(-arg.it, "python:debian", arg.bash)) == "docker run -it python:debian bash"
-    assert str(ex.corio.secrets.encrypt(--arg.contexts == val.web)) == "corio secrets encrypt --contexts=web"
+    assert str(ex.example.cache.logs(--arg.contexts == val.web)) == "example cache logs --contexts=web"
 
 
 def test_command_call_casts_raw_strings_to_arguments():
@@ -134,11 +134,11 @@ def test_expression_tree_shape_examples():
     assert docker_run.active.name == "run"
     assert docker_run.active.children == []
 
-    encrypt = ex.corio.secrets.encrypt(--arg.context == val.web)
-    assert encrypt.active is not None
-    assert encrypt.active.name == "encrypt"
-    assert len(encrypt.active.children) == 1
-    assert str(encrypt.active.children[0]) == "--context=web"
+    logs = ex.example.cache.logs(--arg.context == val.web)
+    assert logs.active is not None
+    assert logs.active.name == "logs"
+    assert len(logs.active.children) == 1
+    assert str(logs.active.children[0]) == "--context=web"
 
     with_values = ex.uvx(--arg.with_ + val.tox_uv + val.tox + "two words")
     argument = with_values.children[0]
@@ -176,27 +176,27 @@ def test_structure_examples_are_exact():
 
 def test_subcommand_chain_returns_same_expression():
 
-    expression = ex.corio
-    chained = expression.secrets.encrypt.rotate
+    expression = ex.example
+    chained = expression.cache.logs.rotate
 
     assert chained is expression
     assert isinstance(chained, Expression)
-    assert str(chained) == "corio secrets encrypt rotate"
+    assert str(chained) == "example cache logs rotate"
 
 
 def test_deep_subcommand_chain_builds_nested_tree():
 
-    command = ex.corio.secrets.encrypt.rotate.prune
+    command = ex.example.cache.logs.rotate.prune
 
-    assert str(command) == "corio secrets encrypt rotate prune"
+    assert str(command) == "example cache logs rotate prune"
     assert command.active is not None
     assert command.active.name == "prune"
-    secrets = command.children[0]
-    encrypt = secrets.children[0]
-    rotate = encrypt.children[0]
+    cache = command.children[0]
+    logs = cache.children[0]
+    rotate = logs.children[0]
     prune = rotate.children[0]
-    assert secrets.name == "secrets"
-    assert encrypt.name == "encrypt"
+    assert cache.name == "cache"
+    assert logs.name == "logs"
     assert rotate.name == "rotate"
     assert prune.name == "prune"
 
@@ -205,9 +205,9 @@ def test_subcommand_calls_attach_under_active_subcommand():
     arg = Argument()
     val = Value()
 
-    command = ex.corio.secrets(--arg.context == val.web).encrypt(--arg.force).rotate(--arg.days + val.thirty)
+    command = ex.example.cache(--arg.context == val.web).logs(--arg.force).rotate(--arg.days + val.thirty)
 
-    assert str(command) == "corio secrets --context=web encrypt --force rotate --days thirty"
+    assert str(command) == "example cache --context=web logs --force rotate --days thirty"
     assert command.active is not None
     assert command.active.name == "rotate"
     assert [str(node) for node in command.active.children] == ["--days thirty"]

@@ -60,8 +60,8 @@ print(paths.metadata.description)
 ```python
 from corio import Path
 
-path_secrets = Path.cwd().find_up(".secrets.yml")
-print(path_secrets)
+path_project = Path.cwd().find_up("pyproject.toml")
+print(path_project)
 ```
 
 ## Serializer Methods

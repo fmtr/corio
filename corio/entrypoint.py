@@ -1,7 +1,6 @@
 from pydantic_settings import CliSubCommand
 
 from corio import dm
-from corio import sec
 from corio import sets
 from corio.path import PackagePaths, Path
 
@@ -124,7 +123,6 @@ class RemoteDebugTest(dm.Base):
 
 
 class Cli(sets.Base, cli_parse_args=True):
-    secrets: CliSubCommand[sec.Cli]
     docs: CliSubCommand[Docs]
     pyproject: CliSubCommand[Pyproject]
     test: CliSubCommand[Test]

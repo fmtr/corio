@@ -52,7 +52,6 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import process` | `process` | [process](process.md) | Tie a child process's lifetime to a context manager. |
 | `from corio import profiling` | `profiling` | [profiling](profiling.md) | Measure elapsed runtime with `Timer`. |
 | `from corio import rand` | - | [rand](rand.md) | Sample with weights or on a log scale, and temporarily seed randomness. |
-| `from corio import sec` | `secrets` | [secrets](secrets.md) | Encrypt and decrypt repo-local YAML secrets, optionally selecting fields by path. |
 | `from corio import semantic` | `semantic` | [semantic](semantic.md) | Compare embeddings and search by semantic similarity. |
 | `from corio import sets` | `sets` | [sets](sets.md) | Load typed settings from CLI arguments, environment variables, dotenv, and YAML. |
 | `from corio import setup` | `setup` | [setup](setup.md) | Wrap Python package setup and build tasks. |
