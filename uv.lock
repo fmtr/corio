@@ -7153,14 +7153,14 @@ wheels = [
 
 [[package]]
 name = "tappack"
-version = "1.0.2"
+version = "1.0.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "corio", extra = ["http", "sets"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f2/42/aa1fab162683beed8940b1a94acbbbb4194662982af1cf6ce4dc0cbd2393/tappack-1.0.2.tar.gz", hash = "sha256:eb9685f5e4c30666a2fb7ed297c0693e54b1029b42a7ef635a66930b37910430", size = 12660, upload-time = "2026-11-30T18:24:03.861Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/48/8c/5592f4a955d00e20dbbd3abadbedd20d35cd2ec012543ec2069948c20182/tappack-1.0.3.tar.gz", hash = "sha256:adaebbf22aafdd86caca22a2ad1393b1a755e82ac3af5f64a32bee8f55ab1e7b", size = 12715, upload-time = "2026-12-17T13:25:39.124Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2b/13/11d934db73493edd58a475e76bb5a5ce294d7e569d62cbb1c509b6592110/tappack-1.0.2-py3-none-any.whl", hash = "sha256:dacb953a960405771f0a5e4c2d9ac7fdbe9e3f9d97e5652702cb59e42c483d6d", size = 20244, upload-time = "2026-11-30T18:24:02.735Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/83/4407682008791adf519539de2ef794caef628adbe0cc7011e48c6543d1ce/tappack-1.0.3-py3-none-any.whl", hash = "sha256:92e43e613eea29362f6b21af2a1308d1f65c5ebead4b49364067a0a1c53488cd", size = 20264, upload-time = "2026-12-17T13:25:38.134Z" },
 ]
 
 [[package]]
