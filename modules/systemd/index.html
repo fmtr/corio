@@ -412,6 +412,8 @@
       
         
       
+        
+      
     
     
     
@@ -2203,6 +2205,34 @@
     
   
     2.22.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.22.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.22.3
   
 
     
@@ -4320,7 +4350,7 @@
 
 
 <h1 id="manage-system-services">Manage system services</h1>
-<p>Install <code>corio[systemd]</code> on Linux with <code>pkg-config</code> and the libsystemd development files available for building <code>pystemd</code>. Operations use the system bus and the caller's systemd permissions.</p>
+<p>Install <code>corio[systemd]</code> on Linux. On platforms covered by the <code>sdbus</code> binary wheels, no compiler or libsystemd development headers are needed. Operations use the system bus and the caller's systemd permissions.</p>
 <p>Import <code>services</code> from <code>corio.systemd</code>. Attribute access maps underscores to hyphens: <code>services.report_worker</code> represents <code>report-worker.service</code>. Use <code>services('report@east_1', timeout=20)</code> for literal names, instances, or a custom timeout in seconds. The <code>.service</code> suffix is optional here.</p>
 <h2 id="wait-for-a-job">Wait for a job</h2>
 <p>Await <code>start()</code>, <code>stop()</code>, <code>restart()</code> or <code>reload()</code> on a service. Each call waits for its own systemd job, not just a change in unit state. A successful oneshot can already be inactive when <code>start()</code> returns. Application readiness is separate.</p>
