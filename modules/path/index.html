@@ -408,6 +408,8 @@
       
         
       
+        
+      
     
     
     
@@ -2143,6 +2145,34 @@
     
   
     2.22.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.22.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.22.1
   
 
     
@@ -4280,6 +4310,7 @@
 <ul>
 <li><code>Path</code>: enhanced path object with convenience readers/writers (<code>json</code>, <code>yaml</code>, <code>toml</code>, <code>.env</code>, inferred <code>read_data</code>/<code>write_data</code>)</li>
 <li><code>PackagePaths</code>: canonical package/repo metadata and path discovery</li>
+<li><code>PackagePaths.tox_workdir</code>: reusable test environments under <code>$XDG_CACHE_HOME/corio/tox/&lt;package&gt;/&lt;checkout-id&gt;</code>. If <code>XDG_CACHE_HOME</code> is unset, empty or relative, Corio uses <code>~/.cache</code>. Keeping these environments out of temporary storage prevents age-based cleanup from deleting individual package files.</li>
 <li><code>InvalidCorioRepoError</code>: raised when a path does not identify exactly one Corio package marker</li>
 <li><code>AppPaths</code>: appdirs wrapper (<code>path.app</code> extra)</li>
 </ul>
