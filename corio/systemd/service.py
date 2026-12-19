@@ -2,7 +2,11 @@ import asyncio
 from dataclasses import dataclass
 from enum import StrEnum, auto
 
-from pystemd.systemd1 import Unit
+from contextlib import closing
+
+from sdbus import sd_bus_open_system
+from sdbus_async.systemd import Systemd, SystemdUnit
+from sdbus_block.systemd import Systemd as BlockingSystemd
 
 from corio.systemd.job import Action, Job
 
@@ -25,9 +29,13 @@ class Service:
 
     @property
     def state(self) -> State:
-        unit = Unit(self.name.encode())
-        unit.load()
-        return State(unit.Unit.ActiveState.decode())
+        with closing(sd_bus_open_system()) as bus:
+            path = BlockingSystemd(bus).load_unit(self.name)
+            request = bus.new_property_get_message(
+                'org.freedesktop.systemd1', path, 'org.freedesktop.systemd1.Unit', 'ActiveState',
+            )
+            _, value = bus.call(request).get_contents()
+            return State(value)
 
     @property
     def active(self) -> bool:
@@ -55,8 +63,11 @@ class Service:
 
     async def wait(self, state: State):
         async with asyncio.timeout(self.timeout):
-            while await asyncio.to_thread(lambda: self.state) != state:
-                await asyncio.sleep(0.25)
+            with closing(sd_bus_open_system()) as bus:
+                path = await Systemd(bus).load_unit(self.name)
+                unit = SystemdUnit(path, bus)
+                while await unit.active_state != state:
+                    await asyncio.sleep(0.25)
 
     async def wait_active(self):
         await self.wait(State.ACTIVE)

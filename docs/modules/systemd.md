@@ -1,6 +1,6 @@
 # Manage system services
 
-Install `corio[systemd]` on Linux with `pkg-config` and the libsystemd development files available for building `pystemd`. Operations use the system bus and the caller's systemd permissions.
+Install `corio[systemd]` on Linux. On platforms covered by the `sdbus` binary wheels, no compiler or libsystemd development headers are needed. Operations use the system bus and the caller's systemd permissions.
 
 Import `services` from `corio.systemd`. Attribute access maps underscores to hyphens: `services.report_worker` represents `report-worker.service`. Use `services('report@east_1', timeout=20)` for literal names, instances, or a custom timeout in seconds. The `.service` suffix is optional here.
 

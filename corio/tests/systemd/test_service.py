@@ -1,28 +1,9 @@
-from contextlib import nullcontext
-from unittest.mock import Mock
+import asyncio
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
 from corio.systemd import JobError, State, services
-
-
-@pytest.mark.asyncio
-async def test_live_state_reads(monkeypatch):
-    unit = Mock()
-    monkeypatch.setattr('corio.systemd.service.Unit', lambda name: unit)
-    service = services('report', timeout=2)
-    unit.Unit.ActiveState = b'activating'
-    assert service.state is State.ACTIVATING
-    assert not service.active
-    unit.Unit.ActiveState = b'failed'
-    await service.wait(State.FAILED)
-    assert service.failed
-    unit.Unit.ActiveState = b'active'
-    await service.wait_active()
-    assert service.active and not service.failed
-    unit.Unit.ActiveState = b'inactive'
-    await service.wait_inactive()
-    assert service.state is State.INACTIVE
 
 
 def test_names():
@@ -31,31 +12,76 @@ def test_names():
 
 
 @pytest.mark.asyncio
+async def test_state_reads(monkeypatch):
+    bus = Mock()
+    monkeypatch.setattr('corio.systemd.service.sd_bus_open_system', lambda: bus)
+    monkeypatch.setattr('corio.systemd.service.BlockingSystemd', Mock())
+    service = services.report
+    bus.call.return_value.get_contents.side_effect = [('s', state) for state in ('activating', 'failed', 'active')]
+    assert service.state is State.ACTIVATING
+    assert service.failed
+    assert service.active
+    assert bus.close.call_count == 3
+
+
+@pytest.mark.asyncio
+async def test_wait(monkeypatch):
+    bus = Mock()
+    manager = AsyncMock()
+    unit = Mock()
+    unit.active_state = asyncio.sleep(0, result='active')
+    monkeypatch.setattr('corio.systemd.service.sd_bus_open_system', lambda: bus)
+    monkeypatch.setattr('corio.systemd.service.Systemd', lambda bus: manager)
+    monkeypatch.setattr('corio.systemd.service.SystemdUnit', lambda path, bus: unit)
+    await services.report.wait_active()
+    manager.load_unit.assert_awaited_once_with('report.service')
+    bus.close.assert_called_once()
+
+
+@pytest.fixture
+def connection(monkeypatch):
+    bus = Mock(match_signal_async=AsyncMock(return_value=Mock()))
+    manager = AsyncMock()
+    monkeypatch.setattr('corio.systemd.job.sd_bus_open_system', lambda: bus)
+    monkeypatch.setattr('corio.systemd.job.Systemd', lambda bus: manager)
+    return bus, manager
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize('outcome', ['done', 'failed', 'canceled'])
 @pytest.mark.parametrize('operation', ['start', 'stop', 'restart', 'reload'])
-async def test_completion(monkeypatch, operation, outcome):
-    bus = Mock()
-    bus.get_fd.return_value = 0
-    manager = Mock()
-    monkeypatch.setattr('corio.systemd.job.DBus', lambda: nullcontext(bus))
-    monkeypatch.setattr('corio.systemd.job.Manager', lambda bus: manager)
-    submit = getattr(manager.Manager, f'{operation.title()}Unit')
-    submit.return_value = b'/job/2'
-    unrelated = b'failed' if outcome == 'done' else b'done'
-    signals = iter([(1, unrelated), (2, outcome.encode())])
+async def test_completion(connection, operation, outcome):
+    bus, manager = connection
 
-    def process():
-        number, result = next(signals)
-        message = Mock(body=(number, f'/job/{number}'.encode(), b'report.service', result))
-        bus.match_signal.call_args.args[4](message, error=None, userdata=None)
-        return message
+    def submit(name, mode):
+        manager.subscribe.assert_awaited_once()
+        callback = bus.match_signal_async.await_args.args[-1]
+        unrelated = 'failed' if outcome == 'done' else 'done'
+        for number, result in enumerate([unrelated, outcome], 1):
+            message = Mock()
+            message.get_contents.return_value = number, f'/job/{number}', name, result
+            callback(message)
+        return '/job/2'
 
-    bus.process.side_effect = process
-    run = getattr(services.report, operation)
+    method = getattr(manager, f'{operation}_unit')
+    method.side_effect = submit
+    run = getattr(services('report', timeout=1), operation)
     if outcome == 'done':
         await run()
     else:
         with pytest.raises(JobError) as failure:
             await run()
         assert failure.value.result == outcome
-    submit.assert_called_once_with(b'report.service', b'replace')
+    method.assert_awaited_once_with('report.service', 'replace')
+    bus.match_signal_async.return_value.close.assert_called_once()
+    bus.close.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_timeout(connection):
+    bus, manager = connection
+    with pytest.raises(TimeoutError):
+        await services('report', timeout=0.05).start()
+    manager.start_unit.assert_awaited_once()
+    bus.match_signal_async.return_value.close.assert_called_once()
+    bus.close.assert_called_once()

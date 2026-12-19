@@ -968,7 +968,6 @@ all = [
     { name = "pymupdf" },
     { name = "pymupdf4llm" },
     { name = "pyrage" },
-    { name = "pystemd", marker = "sys_platform == 'linux'" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
@@ -979,6 +978,8 @@ all = [
     { name = "ranx" },
     { name = "regex" },
     { name = "ripgrep-rs" },
+    { name = "sdbus", marker = "sys_platform == 'linux'" },
+    { name = "sdbus-systemd", marker = "sys_platform == 'linux'" },
     { name = "sentence-transformers" },
     { name = "setuptools" },
     { name = "sre-yield" },
@@ -1316,7 +1317,8 @@ spaces = [
     { name = "tinynetrc" },
 ]
 systemd = [
-    { name = "pystemd", marker = "sys_platform == 'linux'" },
+    { name = "sdbus", marker = "sys_platform == 'linux'" },
+    { name = "sdbus-systemd", marker = "sys_platform == 'linux'" },
 ]
 tabular = [
     { name = "deepdiff" },
@@ -1678,8 +1680,6 @@ requires-dist = [
     { name = "pymupdf4llm", marker = "extra == 'pdf'" },
     { name = "pyrage", marker = "extra == 'all'" },
     { name = "pyrage", marker = "extra == 'encrypt'" },
-    { name = "pystemd", marker = "sys_platform == 'linux' and extra == 'all'" },
-    { name = "pystemd", marker = "sys_platform == 'linux' and extra == 'systemd'" },
     { name = "pytest", marker = "extra == 'all'" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'infra'" },
@@ -1720,6 +1720,10 @@ requires-dist = [
     { name = "ripgrep-rs", marker = "extra == 'all'" },
     { name = "ripgrep-rs", marker = "extra == 'dev'" },
     { name = "ripgrep-rs", marker = "extra == 'path-search'" },
+    { name = "sdbus", marker = "sys_platform == 'linux' and extra == 'all'", specifier = ">=0.14.3" },
+    { name = "sdbus", marker = "sys_platform == 'linux' and extra == 'systemd'", specifier = ">=0.14.3" },
+    { name = "sdbus-systemd", marker = "sys_platform == 'linux' and extra == 'all'", specifier = ">=1.0.0" },
+    { name = "sdbus-systemd", marker = "sys_platform == 'linux' and extra == 'systemd'", specifier = ">=1.0.0" },
     { name = "semver" },
     { name = "sentence-transformers", marker = "extra == 'all'" },
     { name = "sentence-transformers", marker = "extra == 'semantic'" },
@@ -6119,16 +6123,6 @@ wheels = [
 ]
 
 [[package]]
-name = "pystemd"
-version = "0.16.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "lxml" },
-    { name = "psutil" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/40/b8/7874437535274f1dc689d516eceea04c8fa35269f8df0f7b5969aaabe879/pystemd-0.16.0.tar.gz", hash = "sha256:35309ed1935edb00e0e9aa1c38553fac7c0126eeb36cecd8179b6d837d7cf1b3", size = 557443, upload-time = "2026-12-02T00:30:34.839Z" }
-
-[[package]]
 name = "pytest"
 version = "9.1.1"
 source = { registry = "https://pypi.org/simple" }
@@ -6930,6 +6924,29 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/88/2e/f97a666d362fee68b18f41c9c30ed502ca5c98b549749bfcb52a8b74d1eb/scipy-1.18.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:11c423f1049c5755ad4409af52a9ada1cff96fe9b50795d4af3619f292901239", size = 37525424, upload-time = "2026-08-21T23:26:56.751Z" },
     { url = "https://files.pythonhosted.org/packages/ca/d5/a9e765a84654ebba8479a1fd1b059ced1af72b168a3b2a3a46540ea38d20/scipy-1.18.1-cp314-cp314t-win_amd64.whl", hash = "sha256:c24acac1e18912761c4700239bbc1fd32f615af690f1584d49b35859be51324d", size = 37416961, upload-time = "2026-08-21T23:27:01.546Z" },
     { url = "https://files.pythonhosted.org/packages/ee/16/e79e0d1c63ef698879d85439d37e9fb434e3b804e506a6991038d086ebd9/scipy-1.18.1-cp314-cp314t-win_arm64.whl", hash = "sha256:9f2897bf7737392ad0d5213ea7b6add72a4edf5679b3153106aeb88b6507b3b9", size = 25331848, upload-time = "2026-08-21T23:27:05.884Z" },
+]
+
+[[package]]
+name = "sdbus"
+version = "0.14.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/0e/14b0f16087cf7f1e1817da9282dcb590fe27030c6ba136c3e35dff647f3a/sdbus-0.14.3.tar.gz", hash = "sha256:4ec4fa4108629bae5ab2775e5575b0251fdb555d4a3613c9ddb37fc73f882983", size = 90453, upload-time = "2026-08-20T17:13:31.591Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c3/2f/cbe92d8b1f648a0a5a065a4f4732d3a0525db2e0a9e59c11b45029815d65/sdbus-0.14.3-cp39-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:4bb2f88f63ba16be9660450f054657391474f37cc3c4085daf421d68601f4bd9", size = 769693, upload-time = "2026-08-20T17:13:49.419Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/d6/8ab1d779991b103dff8ecdb596ae908bdee50644a21177e3acaf56cd02d9/sdbus-0.14.3-cp39-abi3-manylinux_2_28_armv7l.whl", hash = "sha256:2fc4e071098d566b3f2080c9d4bb8be51d6eb213b2d9b445506577f72240787b", size = 698452, upload-time = "2026-08-20T17:13:50.756Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/7a/e0d331eb0894e015930e570e2a381b5afbfd06bff3df586eec89d97f70e1/sdbus-0.14.3-cp39-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:37615035d21d29b0fab0dd8c5f86b10f17e84d6126343302f7bf71ef8b0b9c5c", size = 742493, upload-time = "2026-08-20T17:13:52.478Z" },
+]
+
+[[package]]
+name = "sdbus-systemd"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sdbus" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e1/84/911de0ea63a0dab814dc94f73e7b916bfd4675e1e983b58a725a26a65db4/sdbus-systemd-1.0.0.tar.gz", hash = "sha256:80aef69a69685ac7807ba1cc7db48e10e59104260beda1deef6cd5f81e1ad297", size = 26158, upload-time = "2023-12-17T19:23:40.564Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6f/b1/5e336791d6a6ea579d5e05f6cecad9b2be9e4b97f094828c115b7086d9ea/sdbus_systemd-1.0.0-py3-none-any.whl", hash = "sha256:82b95347a2cfb440a45c72ab2825f8c5d76ea51f5eca2fd38f2ae1ea4ff79b34", size = 26281, upload-time = "2023-12-17T19:23:39.003Z" },
 ]
 
 [[package]]

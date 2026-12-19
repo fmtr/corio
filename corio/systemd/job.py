@@ -1,19 +1,19 @@
 from __future__ import annotations
 
 import asyncio
-import select
+from contextlib import closing
 from enum import StrEnum
-from threading import Event
 
-from pystemd.dbuslib import DBus, DbusMessage
-from pystemd.systemd1 import Manager
+from sdbus import sd_bus_open_system
+from sdbus.sd_bus_internals import SdBusMessage
+from sdbus_async.systemd import Systemd
 
 
 class Action(StrEnum):
-    START = 'StartUnit'
-    STOP = 'StopUnit'
-    RESTART = 'RestartUnit'
-    RELOAD = 'ReloadUnit'
+    START = 'start_unit'
+    STOP = 'stop_unit'
+    RESTART = 'restart_unit'
+    RELOAD = 'reload_unit'
 
 
 class JobError(RuntimeError):
@@ -27,42 +27,31 @@ class Job:
     def __init__(self, unit: str, action: Action):
         self.unit = unit
         self.action = action
-        self.results: dict[bytes, bytes] = {}
-        self.cancelled = Event()
+        self.results: asyncio.Queue[tuple[str, str]] = asyncio.Queue()
 
-    def removed(self, message: DbusMessage, **kwargs):
-        message.process_reply(False)
-        _, path, _, result = message.body
-        self.results[path] = result
-
-    def submit(self, bus: DBus) -> bytes:
-        manager = Manager(bus=bus)
-        manager.load()
-        bus.match_signal(
-            manager.destination, manager.path, b'org.freedesktop.systemd1.Manager',
-            b'JobRemoved', self.removed, None,
-        )
-        manager.Manager.Subscribe()
-        submit = getattr(manager.Manager, self.action.value)
-        return submit(self.unit.encode(), b'replace')
+    def removed(self, message: SdBusMessage):
+        _, path, _, result = message.get_contents()
+        self.results.put_nowait((path, result))
 
     async def run(self):
-        try:
-            await asyncio.to_thread(self.execute)
-        finally:
-            self.cancelled.set()
+        with closing(sd_bus_open_system()) as bus:
+            manager = Systemd(bus)
+            # Install the match before submitting even a very short oneshot.
+            slot = await bus.match_signal_async(
+                'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
+                'org.freedesktop.systemd1.Manager', 'JobRemoved', self.removed,
+            )
+            with closing(slot):
+                await manager.subscribe()
+                submit = getattr(manager, self.action.value)
+                path = await submit(self.unit, 'replace')
+                await self.wait(path)
 
-    def execute(self):
-        with DBus() as bus:
-            path = self.submit(bus)
-            # pystemd's DBus.wait holds the GIL, starving the asyncio loop.
-            poller = select.poll()
-            poller.register(bus.get_fd(), select.POLLIN)
-            while path not in self.results:
-                if self.cancelled.is_set():
-                    return
-                if bus.process().is_empty() and path not in self.results:
-                    poller.poll(250)
-            result = self.results[path].decode()
+    async def wait(self, path: str):
+        while True:
+            removed, result = await self.results.get()
+            if removed != path:
+                continue
             if result != 'done':
                 raise JobError(self, result)
+            return
