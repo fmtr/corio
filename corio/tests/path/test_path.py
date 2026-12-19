@@ -180,7 +180,9 @@ def test_package_paths_is_dev_uses_repository_discovery(tmp_path):
     assert installed_paths.is_dev is False
 
 
-def test_tox_workdir_is_temp_and_unique_to_the_repository_checkout(tmp_path):
+def test_tox_workdir_is_cached_per_checkout(tmp_path, monkeypatch):
+    cache = tmp_path / 'cache'
+    monkeypatch.setenv('XDG_CACHE_HOME', str(cache))
     repo_a = path.Path(tmp_path / "checkout-a")
     package_a = repo_a / "sample"
     package_a.mkdir(parents=True)
@@ -196,10 +198,20 @@ def test_tox_workdir_is_temp_and_unique_to_the_repository_checkout(tmp_path):
     paths_a = path.PackagePaths(package_a)
     paths_b = path.PackagePaths(package_b)
 
-    assert paths_a.tox_workdir.is_relative_to(path.Path.temp())
+    assert paths_a.tox_workdir.parent == cache / 'corio' / 'tox' / 'sample'
     assert not paths_a.tox_workdir.is_relative_to(repo_a)
     assert paths_a.tox_workdir == path.PackagePaths(package_a).tox_workdir
     assert paths_a.tox_workdir != paths_b.tox_workdir
+
+
+@pytest.mark.parametrize('value', [None, '', 'relative'])
+def test_tox_workdir_defaults_to_home_cache(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv('XDG_CACHE_HOME', raising=False)
+    else:
+        monkeypatch.setenv('XDG_CACHE_HOME', value)
+    paths = path.PackagePaths()
+    assert paths.tox_workdir.parent == path.Path.home() / '.cache' / 'corio' / 'tox' / paths.name
 
 
 def test_package_metadata_reads_editables(tmp_path):

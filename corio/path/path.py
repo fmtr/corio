@@ -600,13 +600,16 @@ class PackagePaths(FromCallerMixin):
     def tox_workdir(self) -> Path:
         """
 
-        Return a temporary work directory unique to this checkout.
+        Cache tox environments per checkout outside temporary-file cleanup.
 
         """
-        from corio import hash
+        from corio import env, hash
 
+        cache = env.get_path("XDG_CACHE_HOME", default="")
+        if not cache.is_absolute():
+            cache = Path.home() / ".cache"
         repo_id = hash.get_hash_int(str(self.repo.resolve()))
-        return Path.temp() / "corio" / "tox" / self.name / f"{repo_id:016x}"
+        return cache / "corio" / "tox" / self.name / f"{repo_id:016x}"
 
     @property
     def is_dev(self) -> bool:

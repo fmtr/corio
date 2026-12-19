@@ -7,6 +7,7 @@ Primary exports:
 
 - `Path`: enhanced path object with convenience readers/writers (`json`, `yaml`, `toml`, `.env`, inferred `read_data`/`write_data`)
 - `PackagePaths`: canonical package/repo metadata and path discovery
+- `PackagePaths.tox_workdir`: reusable test environments under `$XDG_CACHE_HOME/corio/tox/<package>/<checkout-id>`. If `XDG_CACHE_HOME` is unset, empty or relative, Corio uses `~/.cache`. Keeping these environments out of temporary storage prevents age-based cleanup from deleting individual package files.
 - `InvalidCorioRepoError`: raised when a path does not identify exactly one Corio package marker
 - `AppPaths`: appdirs wrapper (`path.app` extra)
 
