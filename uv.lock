@@ -968,6 +968,7 @@ all = [
     { name = "pymupdf" },
     { name = "pymupdf4llm" },
     { name = "pyrage" },
+    { name = "pystemd", marker = "sys_platform == 'linux'" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "pytest-cov" },
@@ -1313,6 +1314,9 @@ setup = [
 ]
 spaces = [
     { name = "tinynetrc" },
+]
+systemd = [
+    { name = "pystemd", marker = "sys_platform == 'linux'" },
 ]
 tabular = [
     { name = "deepdiff" },
@@ -1674,6 +1678,8 @@ requires-dist = [
     { name = "pymupdf4llm", marker = "extra == 'pdf'" },
     { name = "pyrage", marker = "extra == 'all'" },
     { name = "pyrage", marker = "extra == 'encrypt'" },
+    { name = "pystemd", marker = "sys_platform == 'linux' and extra == 'all'" },
+    { name = "pystemd", marker = "sys_platform == 'linux' and extra == 'systemd'" },
     { name = "pytest", marker = "extra == 'all'" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "pytest", marker = "extra == 'infra'" },
@@ -1771,7 +1777,7 @@ requires-dist = [
     { name = "yamlscript", marker = "extra == 'yaml'", specifier = ">=0.2.20" },
     { name = "yamlscript", marker = "extra == 'yml'", specifier = ">=0.2.20" },
 ]
-provides-extras = ["path-search", "compute", "dev", "test", "yml", "yaml", "logging", "parallel", "tokenization", "augmentation", "process", "profiling", "docker-client", "unicode", "spaces", "netrc", "hfh", "merging", "api", "api-mcp", "dm", "ai", "openai-api", "semantic", "metrics", "tabular", "html", "interface", "google-api", "caching", "pdf", "debug", "sets", "path-app", "path-type", "dns", "dhcp", "patterns", "http", "setup", "webhook", "browsers", "db", "db-document", "db-search", "db-search-compute", "mqtt", "av", "env", "env-io", "toml", "toml-write", "ha", "ha-api", "doc", "youtube", "infra", "vcs", "tasmota", "encrypt", "cli", "all"]
+provides-extras = ["systemd", "path-search", "compute", "dev", "test", "yml", "yaml", "logging", "parallel", "tokenization", "augmentation", "process", "profiling", "docker-client", "unicode", "spaces", "netrc", "hfh", "merging", "api", "api-mcp", "dm", "ai", "openai-api", "semantic", "metrics", "tabular", "html", "interface", "google-api", "caching", "pdf", "debug", "sets", "path-app", "path-type", "dns", "dhcp", "patterns", "http", "setup", "webhook", "browsers", "db", "db-document", "db-search", "db-search-compute", "mqtt", "av", "env", "env-io", "toml", "toml-write", "ha", "ha-api", "doc", "youtube", "infra", "vcs", "tasmota", "encrypt", "cli", "all"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -6111,6 +6117,16 @@ sdist = { url = "https://files.pythonhosted.org/packages/1e/7d/ae3f0a63f41e4d2f6
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl", hash = "sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0", size = 90585, upload-time = "2020-11-23T03:59:13.41Z" },
 ]
+
+[[package]]
+name = "pystemd"
+version = "0.16.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lxml" },
+    { name = "psutil" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/40/b8/7874437535274f1dc689d516eceea04c8fa35269f8df0f7b5969aaabe879/pystemd-0.16.0.tar.gz", hash = "sha256:35309ed1935edb00e0e9aa1c38553fac7c0126eeb36cecd8179b6d837d7cf1b3", size = 557443, upload-time = "2026-12-02T00:30:34.839Z" }
 
 [[package]]
 name = "pytest"

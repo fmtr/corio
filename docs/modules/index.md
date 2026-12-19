@@ -56,6 +56,7 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import sets` | `sets` | [sets](sets.md) | Load typed settings from CLI arguments, environment variables, dotenv, and YAML. |
 | `from corio import setup` | `setup` | [setup](setup.md) | Wrap Python package setup and build tasks. |
 | `from corio import spaces` | `spaces` | [spaces](spaces.md) | Launch a Spaces app by installing its package from a private index via `.netrc`. |
+| `from corio.systemd import services` | `systemd` | [systemd](systemd.md) | Manage Linux services and await systemd jobs. |
 | `from corio import strings` | - | [strings](strings.md) | Format and transform strings, including multiline text. |
 | `from corio import tabular` | `tabular` | [tabular](tabular.md) | Format DataFrames and read or write tabular data. |
 | `from corio import toml` | - | [toml](toml.md) | Parse and serialize TOML configuration. |
