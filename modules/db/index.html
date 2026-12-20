@@ -414,6 +414,8 @@
       
         
       
+        
+      
     
     
     
@@ -2253,6 +2255,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../changelog/2.22.4/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.22.4
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../changelog/2.6.1/" class="md-nav__link">
         
   
@@ -2758,6 +2788,17 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#remote-embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remote embeddings
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#search-chunk-retrieval" class="md-nav__link">
@@ -4297,6 +4338,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#remote-embeddings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Remote embeddings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#search-chunk-retrieval" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4334,6 +4386,9 @@
 <li>Base namespace uses <code>db</code>.</li>
 <li>Document-model integrations use <code>db.document</code>.</li>
 </ul>
+<h2 id="remote-embeddings">Remote embeddings</h2>
+<p><code>EmbedderClient</code> posts an <code>EmbedRequest</code> to <code>/embed</code> with the same JSON fields as before: <code>texts</code>, <code>is_multi</code> and <code>max_length</code>. Both types are in <code>corio.db.search.embedder</code>.</p>
+<p>Catch <code>EmbeddingBusyError</code> from that module when indexing or semantic search is optional. The client raises it only for HTTP 503 with <code>X-Compute-Error: embedding_busy</code>. Other HTTP failures propagate normally.</p>
 <h2 id="search-chunk-retrieval">Search chunk retrieval</h2>
 <p><code>corio.db.search.document.Document.get_chunks</code> accepts an optional Qdrant <code>Filter</code> as <code>runtime_filter</code>. Corio ANDs it with the document ID and chunk-index conditions. Use it when several logical collections share one physical Qdrant collection; filtering by the logical collection ID keeps chunk retrieval scoped to the requested collection.</p>
 
