@@ -21,6 +21,16 @@ if TYPE_CHECKING:
     from corio.db.search.document import Point
 
 
+class EmbedRequest(dm.Base):
+    is_multi: bool
+    max_length: int
+    texts: list[str]
+
+
+class EmbeddingBusyError(RuntimeError):
+    CODE = 'embedding_busy'
+
+
 class Vectors(dm.Base):
     """Vector payload returned by the embedder."""
 
@@ -122,16 +132,15 @@ class EmbedderClient:
     async def embed(self, texts: list[str]) -> list[Vectors]:
         from corio import https
 
+        request = EmbedRequest(is_multi=self.is_multi, max_length=self.max_length, texts=texts)
         async with https.AsyncClient() as client:
             response = await client.post(
                 f"{self.url}/embed",
-                json=dict(
-                    is_multi=self.is_multi,
-                    max_length=self.max_length,
-                    texts=texts,
-                ),
+                json=request.model_dump(mode='json'),
                 timeout=self.TIMEOUT,
             )
+        if response.status_code == 503 and response.headers.get('X-Compute-Error') == EmbeddingBusyError.CODE:
+            raise EmbeddingBusyError('Embedding unavailable while inference is running')
         response.raise_for_status()
         return [self.Vectors.model_validate(vector) for vector in response.json()]
 

@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from uuid import UUID
 
 from corio.db.search.document import Document, Index
-from corio.db.search.embedder import Embedder, EmbedderClient
+from corio.db.search.embedder import EmbedRequest, Embedder, EmbedderClient, EmbeddingBusyError
 from corio.db.search.examples.paperless import PaperlessClient, Paperless
 from corio.db.search.examples.paperless.builder import PaperlessBuilder
 from corio.db.search.examples.paperless.document import PaperlessIndex
@@ -118,6 +118,20 @@ async def test_get_chunks_includes_runtime_filter_with_document_and_chunk_filter
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize('status,code', [(503, 'embedding_busy'), (503, 'other'), (500, 'embedding_busy')])
+async def test_embedding_busy(status, code):
+    import httpx
+
+    request = httpx.Request('POST', 'https://embed.example/embed')
+    response = httpx.Response(status, headers={'X-Compute-Error': code}, request=request)
+    with patch('corio.https.AsyncClient.post', return_value=response) as post:
+        expected = EmbeddingBusyError if (status, code) == (503, 'embedding_busy') else httpx.HTTPStatusError
+        with pytest.raises(expected):
+            await EmbedderClient(url='https://embed.example').embed(['example'])
+        post.assert_awaited_once()
+
+
+@pytest.mark.asyncio
 async def test_embedder_client_calls_api_with_vectors_from_embedder():
     m3 = Mock()
     m3.encode.side_effect = lambda texts, **kwargs: dict(
@@ -143,7 +157,7 @@ async def test_embedder_client_calls_api_with_vectors_from_embedder():
         assert timeout == 600
         assert json["is_multi"] is False
         assert json["max_length"] == 128
-        vectors = embedder.embed(json["texts"])
+        vectors = embedder.embed(EmbedRequest.model_validate(json).texts)
         response = Mock()
         response.json.return_value = [vector.model_dump() for vector in vectors]
         return response
