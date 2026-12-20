@@ -13,8 +13,9 @@ class ClientBase:
 
     TIMEOUT = 10
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, transport=self.transport, timeout=self.TIMEOUT, **kwargs)
+    def __init__(self, *args, timeout: float = TIMEOUT, retries: int = 10, **kwargs):
+        self.retries = retries
+        super().__init__(*args, transport=self.transport, timeout=timeout, **kwargs)
 
     @cached_property
     def transport(self) -> RetryTransport:
@@ -35,6 +36,7 @@ class ClientBase:
 
         """
         return Retry(
+            total=self.retries,
             allowed_methods=Retry.RETRYABLE_METHODS,
             backoff_factor=1.0
         )
