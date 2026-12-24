@@ -250,7 +250,7 @@ class IncrementorPyproject(Incrementor):
         project["keywords"] = self.paths.metadata.keywords
         project["readme"] = self.paths.readme.name
         project["authors"] = [dict(name=self._author, email=self.AUTHOR_EMAIL)]
-        project["license"] = "Apache-2.0"
+        project["license"] = self.paths.metadata.license
         if self.paths.license.exists():
             project["license-files"] = [self.paths.license.name]
         elif "license-files" in project:

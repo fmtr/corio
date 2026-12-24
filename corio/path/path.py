@@ -474,6 +474,7 @@ class Metadata:
     container_cli: str = 'podman'
     container_host: str | None = None
     description: str | None = None
+    license: str = "Apache-2.0"
 
     org_singleton: str | None = None
     org_github: str = Constants.ORG_NAME

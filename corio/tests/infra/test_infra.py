@@ -12,7 +12,7 @@ from corio import strings
 from corio import version
 from corio.infra.api import DocumentationRelease, PreVersion, Release
 from corio.infra.incrementor_pyproject import IncrementorPyproject, GeneratorTestEnvs
-from corio.infra.project import InvalidPinnedVersion, Versions
+from corio.infra.project import InvalidPinnedVersion, Project, Versions
 from corio.infra.releaser import (
     IncrementorChangelog,
     IncrementorHomeAssistantAddon,
@@ -214,6 +214,29 @@ def test_pyproject_generator_preserves_console_and_file_scripts(release_repo_fac
     assert data["project"]["scripts"] == {"release_target": "release_target.entrypoint:main"}
     assert data["tool"]["setuptools"]["script-files"] == ["scripts/sample-script"]
     assert data["tool"]["setuptools"]["include-package-data"] is False
+
+
+def test_pyproject_license_defaults_to_apache(release_repo_factory):
+    scenario = release_repo_factory(with_tests=False, with_changelog=False, with_addon=False)
+    incrementor = IncrementorPyproject(scenario.project.releaser)
+
+    data = incrementor._enrich_toml((scenario.path_repo / "pyproject.toml").read_toml())
+
+    assert data["project"]["license"] == "Apache-2.0"
+    assert data["project"]["license-files"] == ["LICENSE"]
+
+
+def test_pyproject_license_comes_from_metadata(release_repo_factory):
+    scenario = release_repo_factory(with_tests=False, with_changelog=False, with_addon=False)
+    path_pyproject = scenario.path_repo / "pyproject.toml"
+    data = path_pyproject.read_toml()
+    data["tool"]["corio"]["metadata"]["license"] = "LGPL-3.0-or-later"
+    path_pyproject.write_toml(data)
+
+    incrementor = IncrementorPyproject(Project(path=scenario.path_repo).releaser)
+    data = incrementor._enrich_toml(path_pyproject.read_toml())
+
+    assert data["project"]["license"] == "LGPL-3.0-or-later"
 
 
 def test_release_github_body_without_previous_version(tmp_path):
