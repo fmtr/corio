@@ -144,3 +144,4 @@ cython_debug/
 /data/
 /data/db/search/
 /corio/db/sandbox/
+/.neuro*/
