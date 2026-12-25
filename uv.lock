@@ -885,7 +885,7 @@ wheels = [
 
 [[package]]
 name = "corio"
-version = "2.22.4"
+version = "2.22.5"
 source = { editable = "." }
 dependencies = [
     { name = "cached-classproperty" },
