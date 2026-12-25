@@ -475,6 +475,7 @@ class Metadata:
     container_host: str | None = None
     description: str | None = None
     license: str = "Apache-2.0"
+    license_files: list[str] = field(default_factory=list)
 
     org_singleton: str | None = None
     org_github: str = Constants.ORG_NAME

@@ -239,6 +239,20 @@ def test_pyproject_license_comes_from_metadata(release_repo_factory):
     assert data["project"]["license"] == "LGPL-3.0-or-later"
 
 
+def test_pyproject_extra_license_files_come_from_metadata(release_repo_factory):
+    scenario = release_repo_factory(with_tests=False, with_changelog=False, with_addon=False)
+    path_pyproject = scenario.path_repo / "pyproject.toml"
+    data = path_pyproject.read_toml()
+    data["tool"]["corio"]["metadata"]["license"] = "LGPL-3.0-or-later"
+    data["tool"]["corio"]["metadata"]["license_files"] = ["NOTICE", "LICENSES/Apache-2.0.txt"]
+    path_pyproject.write_toml(data)
+
+    incrementor = IncrementorPyproject(Project(path=scenario.path_repo).releaser)
+    data = incrementor._enrich_toml(path_pyproject.read_toml())
+
+    assert data["project"]["license-files"] == ["LICENSE", "NOTICE", "LICENSES/Apache-2.0.txt"]
+
+
 def test_release_github_body_without_previous_version(tmp_path):
     changelog = Path(tmp_path / "docs" / "changelog" / "changelog.md")
     parent = SimpleNamespace(

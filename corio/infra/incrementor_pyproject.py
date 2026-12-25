@@ -136,6 +136,15 @@ class IncrementorPyproject(Incrementor):
         return Constants.ORG_NAME_FRIENDLY
 
     @property
+    def _license_files(self) -> list[str]:
+        files = []
+        if self.paths.license.exists():
+            files.append(self.paths.license.name)
+
+        files += self.paths.metadata.license_files
+        return files
+
+    @property
     def _package_data(self) -> dict[str, list[str]]:
         return {
             self.paths.name: [
@@ -251,8 +260,9 @@ class IncrementorPyproject(Incrementor):
         project["readme"] = self.paths.readme.name
         project["authors"] = [dict(name=self._author, email=self.AUTHOR_EMAIL)]
         project["license"] = self.paths.metadata.license
-        if self.paths.license.exists():
-            project["license-files"] = [self.paths.license.name]
+        license_files = self._license_files
+        if license_files:
+            project["license-files"] = license_files
         elif "license-files" in project:
             del project["license-files"]
 
