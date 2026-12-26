@@ -78,6 +78,25 @@ def test_project_factory_rejects_multiple_berry_manifests(berry_release_repo_fac
         project_for_path(scenario.path_repo, name="release-target")
 
 
+def test_docserve_reloads_without_repo_files(berry_release_repo_factory, monkeypatch):
+    from mkdocs.config import load_config
+
+    scenario = berry_release_repo_factory()
+    release = ReleaseDocumentation(scenario.project.releaser)
+    release.paths.docs.mkdir(exist_ok=True)
+    before = set(scenario.path_repo.iterdir())
+
+    def serve(livereload, **options):
+        assert livereload
+        for _ in range(2):
+            config = load_config(theme='material', **options)
+            assert config.docs_dir == str(release.paths.docs)
+            assert set(scenario.path_repo.iterdir()) == before
+
+    monkeypatch.setattr('corio.infra.releaser.serve', serve)
+    release.serve()
+
+
 def test_docserve_uses_berry_project_documentation_path(
     berry_release_repo_factory,
     monkeypatch,

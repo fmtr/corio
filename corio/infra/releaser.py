@@ -726,15 +726,15 @@ class ReleaseDocumentation(Release):
         data.pop("site_dir", None)
         from tempfile import NamedTemporaryFile
 
-        # MkDocs reopens its config on each rebuild. Keep its base directory
-        # at the project root so relative paths resolve as on the first build.
         import yaml
 
+        # MkDocs reopens the config on rebuild. Keep it outside the repo,
+        # but resolve relative paths from the project root, not the temp dir.
         data.pop('config_file')
-        with NamedTemporaryFile(mode='w', dir=self.paths.repo, suffix='.yml') as config:
+        with NamedTemporaryFile(mode='w', suffix='.yml') as config, self.paths.repo.chdir:
             yaml.dump(data, config)
             config.flush()
-            return serve(dev_addr=dev_addr, livereload=livereload, config_file=config.name)
+            return serve(dev_addr=dev_addr, livereload=livereload, config_file=config.name, config_file_path='')
 
     def release(self):
         if not self.paths.docs.exists():
