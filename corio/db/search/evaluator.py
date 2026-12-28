@@ -27,12 +27,22 @@ class Evaluator:
         "ndcg@10", "map@100", "recall@100", "precision@10",
     ]
 
-    def __init__(self, document_type: type[Document], client: Client):
+    def __init__(self, document_type: type[Document], client: Client) -> None:
+        """
+
+        Bind the evaluator to a document type and client
+
+        """
         self.Document = document_type
         self.client = client
 
     @cached_property
-    def name(self):
+    def name(self) -> str:
+        """
+
+        Return the collection name, derived from the document type
+
+        """
         return self.Document.__name__
 
     @cached_property
@@ -48,8 +58,8 @@ class Evaluator:
             query_classes: list[type[Query]] | None = None,
             *,
             limit: int = 100,
-            metrics=None,
-    ):
+            metrics: list[str] | None = None,
+    ) -> dict[str, dict[str, float]]:
         """
 
         Evaluate the configured query classes against the stored qrels.

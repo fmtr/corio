@@ -2,7 +2,7 @@ import beanie
 from beanie.odm import actions
 from functools import cached_property
 from pymongo import AsyncMongoClient
-from typing import List
+from typing import Any, List
 
 from corio import dm
 from corio.logs import logger
@@ -15,7 +15,7 @@ ModifyEvents = [
     actions.Update
 ]
 
-PORT=27017
+PORT = 27017
 HOST='document.db.gex.fmtr.dev'
 
 class Document(beanie.Document, dm.Base):
@@ -27,15 +27,25 @@ class Document(beanie.Document, dm.Base):
 
 
 class Client:
+    """
+
+    MongoDB document-database client.
+
+    """
 
     def __init__(
             self,
-            name,
-            host=HOST,
-            port=PORT,
+            name: str,
+            host: str = HOST,
+            port: int = PORT,
             documents: List[beanie.Document] | None = None,
             is_tls: bool = True,
     ):
+        """
+
+        Configure the client and connect lazily to the database
+
+        """
         self.name = name
         self.host = host
         self.port = port
@@ -46,20 +56,30 @@ class Client:
         self.db = self.client[self.name]
 
     @cached_property
-    def client_options(self):
+    def client_options(self) -> dict[str, bool]:
+        """
+
+        Return the Mongo client connection options
+
+        """
         return dict(
             tz_aware=True,
             tls=self.is_tls,
         )
 
     @cached_property
-    def uri(self):
-        return f'mongodb://{self.host}:{self.port}'
-
-    async def connect(self):
+    def uri(self) -> str:
         """
 
-        Connect
+        Return the Mongo connection URI
+
+        """
+        return f'mongodb://{self.host}:{self.port}'
+
+    async def connect(self) -> Any:
+        """
+
+        Initialize Beanie against the configured database
 
         """
         with logger.span(f'Connecting to document database {self.uri=} {self.name=}'):

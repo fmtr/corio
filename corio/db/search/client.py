@@ -12,7 +12,11 @@ from corio.constants import Constants
 
 
 class Client(qc.AsyncQdrantClient):
-    """Qdrant async client with Corio defaults."""
+    """
+
+    Qdrant async client with Corio defaults.
+
+    """
 
     MEMORY: ClassVar[str] = ":memory:"
 

@@ -9,10 +9,18 @@ from __future__ import annotations
 from functools import cached_property
 from qdrant_client.http import models
 from qdrant_client.http.models import Filter
-from typing import Generic, TypeVar
+from typing import TYPE_CHECKING, Generic, TypeVar
 
+from corio.db.search.constants import DENSE, MULTI, SIMPLE, SPARSE
 from corio.inherit import Inherit
-from .constants import SIMPLE, DENSE, MULTI, SPARSE
+
+if TYPE_CHECKING:
+    from corio.db.search.embedder import Vectors
+
+type QueryPayload = dict[
+    str, str | int | list[float] | list[list[float]] | models.SparseVector | models.FusionQuery
+    | models.Prefetch | list[models.Prefetch] | Filter
+]
 
 DocumentT = TypeVar("DocumentT")
 EmbedderT = TypeVar("EmbedderT")
@@ -35,6 +43,11 @@ class Query(Generic[DocumentT, EmbedderT]):
         is_multi: bool = True,
         runtime_filter: Filter | None = None,
     ):
+        """
+
+        Initialize the query with its text and search parameters
+
+        """
         self.text = text
         self.embedding = None
         self.limit = limit
@@ -44,38 +57,78 @@ class Query(Generic[DocumentT, EmbedderT]):
 
     @property
     def text_vector(self) -> str:
+        """
+
+        Return the text used for embedding
+
+        """
         return self.text
 
     @property
-    def vectors(self):
+    def vectors(self) -> Vectors:
+        """
+
+        Return the embedding vectors attached to this query
+
+        """
         return self.embedding
 
     @vectors.setter
-    def vectors(self, value) -> None:
+    def vectors(self, value: Vectors) -> None:
         self.embedding = value
 
     @cached_property
-    def sparse(self):
+    def sparse(self) -> QueryPayload:
+        """
+
+        Return the sparse vector query payload
+
+        """
         return Sparse(self).data
 
     @cached_property
-    def dense(self):
+    def dense(self) -> QueryPayload:
+        """
+
+        Return the dense vector query payload
+
+        """
         return Dense(self).data
 
     @cached_property
-    def simple(self):
+    def simple(self) -> QueryPayload:
+        """
+
+        Return the BM25 query payload
+
+        """
         return Simple(self).data
 
     @cached_property
-    def fusion(self):
+    def fusion(self) -> QueryPayload:
+        """
+
+        Return the multi-source fusion query payload
+
+        """
         return Fusion(self).data
 
     @cached_property
-    def multi(self):
+    def multi(self) -> QueryPayload:
+        """
+
+        Return the ColBERT multi-vector query payload
+
+        """
         return Multi(self).data
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the query payload, with multi-vector reranking when enabled
+
+        """
         if self.is_multi:
             data = dict(prefetch=models.Prefetch(**self.fusion), **self.multi)
         else:
@@ -83,7 +136,12 @@ class Query(Generic[DocumentT, EmbedderT]):
         return data
 
     @cached_property
-    def filter(self):
+    def filter(self) -> dict[str, Filter]:
+        """
+
+        Return the payload filter restricting results to chunk points
+
+        """
         conditions = [
             models.FieldCondition(
                 key="is_doc",
@@ -96,18 +154,33 @@ class Query(Generic[DocumentT, EmbedderT]):
         return dict(filter=Filter(must=conditions))
 
     @cached_property
-    def query(self):
+    def query(self) -> QueryPayload:
+        """
+
+        Combine the filter, payload, and request options
+
+        """
         return self.filter | self.data | self.root
 
     @cached_property
-    def root(self):
+    def root(self) -> dict[str, int]:
+        """
+
+        Return the base request options
+
+        """
         return dict(with_payload=True, limit=self.limit)
 
     @cached_property
-    def request(self):
+    def request(self) -> models.QueryRequest:
+        """
+
+        Return the assembled Qdrant query request
+
+        """
         return models.QueryRequest(**self.query)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"{self.__class__.__name__}({repr(self.text)})"
 
 
@@ -121,7 +194,12 @@ class QueryBasic(Query[DocumentT, EmbedderT]):
     DESCRIPTION = "simple"
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the BM25 payload directly, skipping fusion and reranking
+
+        """
         return self.simple
 
 
@@ -141,7 +219,12 @@ class Sparse(QueryIndex[DocumentT, EmbedderT]):
     """
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the sparse vector query payload
+
+        """
         return dict(
             query=self.embedding.sparse,
             using=SPARSE,
@@ -157,7 +240,12 @@ class Dense(QueryIndex[DocumentT, EmbedderT]):
     """
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the dense vector query payload
+
+        """
         return dict(
             query=self.embedding.dense,
             using=DENSE,
@@ -173,7 +261,12 @@ class Simple(QueryIndex[DocumentT, EmbedderT]):
     """
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the BM25 query payload
+
+        """
         return dict(
             query=self.embedding.simple,
             using=SIMPLE,
@@ -189,7 +282,12 @@ class Fusion(QueryIndex[DocumentT, EmbedderT]):
     """
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the fused prefetch query payload
+
+        """
         return dict(
             prefetch=[
                 models.Prefetch(**self.sparse, **self.filter),
@@ -209,7 +307,12 @@ class Multi(QueryIndex[DocumentT, EmbedderT]):
     """
 
     @cached_property
-    def data(self):
+    def data(self) -> QueryPayload:
+        """
+
+        Return the ColBERT multi-vector query payload
+
+        """
         return dict(
             query=self.embedding.multi,
             using=MULTI,

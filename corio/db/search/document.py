@@ -5,7 +5,7 @@ Document and point models for `corio.db.search`.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import AsyncIterator, Iterable, Iterator
 from datetime import datetime
 from functools import cached_property
 from pydantic import Field
@@ -65,10 +65,20 @@ class Document(dm.Base):
 
     @ccp
     def name(cls) -> str:
+        """
+
+        Return the document type name
+
+        """
         return cls.__name__
 
     @ccp
     def description(cls) -> str:
+        """
+
+        Return the document type docstring as its description
+
+        """
         return get_docstring(cls)
 
     @classmethod
@@ -140,10 +150,20 @@ class Document(dm.Base):
 
     @ccp
     def Query(cls) -> type[Query]:
+        """
+
+        Return the query type bound to this document
+
+        """
         return Query
 
     @cached_property
     def text_vector(self) -> str:
+        """
+
+        Return the text used for embedding
+
+        """
         return self.text
 
     @ccp
@@ -156,9 +176,14 @@ class Document(dm.Base):
             data: Iterable[Any] | None = None,
             *,
             client: Client,
-    ):
+    ) -> None:
+        """
+
+        Build the collection for this document type from the given data
+
+        """
         builder = cls.Builder(document_type=cls, client=client, data=data)
-        return await builder.build()
+        await builder.build()
 
     @classmethod
     def query(
@@ -167,14 +192,24 @@ class Document(dm.Base):
             client: Client,
         *,
         runtime_filter: models.Filter | None = None,
-    ):
+    ) -> AsyncIterator[Query]:
+        """
+
+        Return an async iterator of queries for the given texts
+
+        """
         from corio.db.search.querier import Querier
 
         querier = Querier(document_type=cls, client=client)
         return querier.query(texts, runtime_filter=runtime_filter)
 
     @classmethod
-    async def get(cls, client: Client, id: str):
+    async def get(cls, client: Client, id: str) -> Document:
+        """
+
+        Fetch a single document by its identifier
+
+        """
         points = await client.retrieve(
             collection_name=cls.name,
             ids=[get_hash_int(id)],
@@ -192,7 +227,12 @@ class Document(dm.Base):
         chunks: list[int],
         *,
         runtime_filter: models.Filter | None = None,
-    ):
+    ) -> list[Document]:
+        """
+
+        Fetch specific chunks of a document by its identifier
+
+        """
         conditions = [
             models.FieldCondition(
                 key="id",
@@ -221,9 +261,14 @@ class Document(dm.Base):
             query_classes: list[type[Query]] | None = None,
             *,
             limit: int = 100,
-            metrics=None,
+            metrics: list[str] | None = None,
             client: Client,
-    ):
+    ) -> dict[str, dict[str, float]]:
+        """
+
+        Evaluate query classes against this document type's collection
+
+        """
         evaluator = cls.Evaluator(document_type=cls, client=client)
         return await evaluator.evaluate(
             query_classes=query_classes,
@@ -268,12 +313,22 @@ class Point(PointStruct):
         return self.document.text_vector
 
     def chunk(self, text: str) -> list[str]:
+        """
+
+        Split text into sliding-window chunks sized from the document configuration
+
+        """
         window = int(self.Document.MAX_LENGTH * TOKENS_WORDS_FACTOR)
         stride = int(window * self.STRIDE_FACTOR)
         return chunk_sliding(text, window, stride)
 
     @property
-    def points(self):
+    def points(self) -> Iterator[Point]:
+        """
+
+        Yield this point plus chunked child points derived from its document
+
+        """
         yield self
 
         document = self.document

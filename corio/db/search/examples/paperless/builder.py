@@ -1,4 +1,8 @@
-"""Reconciliation builder for Paperless documents."""
+"""
+
+Reconciliation builder for Paperless documents.
+
+"""
 from __future__ import annotations
 
 from itertools import batched
@@ -9,27 +13,54 @@ from qdrant_client.http import models
 
 from corio import iterator
 from corio.db.search.builder import Builder
+from corio.db.search.client import Client
+from corio.db.search.examples.paperless.client import PaperlessClient
 from corio.db.search.document import Point
-from corio.db.search.examples.paperless.document import PaperlessIndex
+from corio.db.search.examples.paperless.document import Paperless, PaperlessIndex
 from corio.hash import get_hash_int
 from corio.iterator import ilist
 
 
 class PaperlessBuilder(Builder):
-    """Reconcile Paperless roots and their chunks without partial updates."""
+    """
+
+    Reconcile Paperless roots and their chunks without partial updates.
+
+    """
 
     DETAIL_BATCH_SIZE = 16
 
-    def __init__(self, *, document_type, client, paperless):
+    def __init__(
+        self,
+        *,
+        document_type: type[Paperless],
+        client: Client,
+        paperless: PaperlessClient,
+    ) -> None:
+        """
+
+        Bind the builder to a document type, client, and Paperless source
+
+        """
         super().__init__(document_type=document_type, client=client)
         self.paperless = paperless
 
-    def get_point(self, data) -> Point:
+    def get_point(self, data: PaperlessIndex) -> Point:
+        """
+
+        Convert a Paperless index entry into a root point
+
+        """
         point = self.Document.Point(id=get_hash_int(data.id), vector=[])
         point.document = data
         return point
 
     async def indexed_roots(self) -> ilist[PaperlessIndex]:
+        """
+
+        Scroll the collection for the document roots already indexed
+
+        """
         roots = ilist()
         offset = None
         scroll_filter = models.Filter(
@@ -56,6 +87,11 @@ class PaperlessBuilder(Builder):
                 return roots
 
     async def delete_documents(self, document_ids: list[str]) -> None:
+        """
+
+        Delete all points belonging to the given document identifiers
+
+        """
         if not document_ids:
             return
         await self.client.delete(
@@ -71,7 +107,11 @@ class PaperlessBuilder(Builder):
         )
 
     async def points(self) -> AsyncIterator[Point]:
-        """Yield full points only for Paperless documents needing replacement."""
+        """
+
+        Yield full points only for Paperless documents needing replacement.
+
+        """
         data = iterator.Iterator(self.data)
         for documents in batched(data, self.DETAIL_BATCH_SIZE):
             details = await asyncio.gather(
@@ -80,8 +120,12 @@ class PaperlessBuilder(Builder):
             for detail in details:
                 yield self.get_point(detail)
 
-    async def build(self):
-        """Reconcile Paperless metadata, then use the base batch ingest path."""
+    async def build(self) -> None:
+        """
+
+        Reconcile Paperless metadata, then use the base batch ingest path.
+
+        """
         source_documents = await self.paperless.list_documents()
         await self.collection()
         indexed_documents = await self.indexed_roots()
@@ -105,4 +149,4 @@ class PaperlessBuilder(Builder):
             if source.id not in indexed_by_id or source.id in replacement_ids
         ]
 
-        return await super().build()
+        await super().build()

@@ -14,13 +14,18 @@ from corio import iterator, logger
 from corio.db.search.client import Client
 from corio.db.search.constants import DENSE, DENSE_SIZE, MULTI, MULTI_SIZE, SIMPLE, SPARSE
 from corio.db.search.document import Document, Point
+from corio.db.search.embedder import Embedder
 
 
 # Async-only implementation.
 
 
 class Builder:
-    """Create and ingest the backing Qdrant collection."""
+    """
+
+    Create and ingest the backing Qdrant collection.
+
+    """
 
     Document: type[Document] = Document
     DENSE_SIZE = DENSE_SIZE
@@ -38,11 +43,23 @@ class Builder:
         self.data = data or ()
 
     @cached_property
-    def name(self):
+    def name(self) -> str:
+        """
+
+        Return the collection name, derived from the document type
+
+        """
         return self.Document.__name__
 
     @cached_property
-    def config(self):
+    def config(self) -> dict[
+        str, dict[str, models.VectorParams] | dict[str, models.SparseVectorParams] | models.ScalarQuantization
+    ]:
+        """
+
+        Return the Qdrant collection configuration
+
+        """
         return dict(
             vectors_config={
                 DENSE: models.VectorParams(
@@ -111,7 +128,7 @@ class Builder:
         return collection
 
     @asynccontextmanager
-    async def disable_hnsw(self):
+    async def disable_hnsw(self) -> AsyncIterator[None]:
         """
 
         Temporarily lower HNSW indexing cost during ingest.
@@ -135,7 +152,7 @@ class Builder:
             )
 
     @cached_property
-    def embedder(self):
+    def embedder(self) -> Embedder:
         """
 
         Return the embedder configured for the document type.
@@ -144,12 +161,20 @@ class Builder:
         return self.Document.embedder
 
     async def points(self) -> AsyncIterator[Point]:
-        """Yield points converted from the runtime input data."""
+        """
+
+        Yield points converted from the runtime input data.
+
+        """
         for data in self.data:
             yield self.get_point(data)
 
     async def point_batches(self, batch_size: int) -> AsyncIterator[list[Point]]:
-        """Yield bounded batches from the async point stream."""
+        """
+
+        Yield bounded batches from the async point stream.
+
+        """
         points = []
         async for root in self.points():
             for point in root.points:
@@ -160,7 +185,7 @@ class Builder:
         if points:
             yield points
 
-    async def build(self):
+    async def build(self) -> None:
         """
 
         Create the collection and upload all points.

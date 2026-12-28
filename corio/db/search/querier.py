@@ -15,33 +15,56 @@ from qdrant_client.http.models import CollectionInfo
 from corio import logger
 from corio.db.search.client import Client
 from corio.db.search.document import Document
+from corio.db.search.embedder import EmbedderClient
 from corio.db.search.query import Query
 
 
 class Querier:
-    """Run batched asynchronous search requests against a collection."""
+    """
+
+    Run batched asynchronous search requests against a collection.
+
+    """
 
     def __init__(
             self,
             document_type: type[Document],
             client: Client,
     ):
+        """
+
+        Bind the querier to a document type and client
+
+        """
         self.Document = document_type
         self.client = client
 
     @cached_property
-    def name(self):
+    def name(self) -> str:
+        """
+
+        Return the collection name, derived from the document type
+
+        """
         return self.Document.__name__
 
     async def collection(self) -> CollectionInfo:
-        """Return the active collection."""
+        """
+
+        Return the active collection.
+
+        """
         collection = await self.client.get_collection(collection_name=self.name)
         logger.info(f'Fetched collection: "{self.name}"')
         return collection
 
     @cached_property
-    def embedder(self):
-        """Return the embedder configured for the document type."""
+    def embedder(self) -> EmbedderClient:
+        """
+
+        Return the embedder configured for the document type.
+
+        """
         return self.Document.embedder
 
     async def query(
@@ -52,7 +75,11 @@ class Querier:
         query_type: type[Query] | None = None,
         runtime_filter: models.Filter | None = None,
     ) -> AsyncIterator[Query]:
-        """Yield queries annotated with their search hits."""
+        """
+
+        Yield queries annotated with their search hits.
+
+        """
         query_type = query_type or self.Document.Query
         batch_size = self.embedder.batch_size
         queries = [
