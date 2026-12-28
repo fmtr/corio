@@ -18,7 +18,9 @@ pip install "corio[dns]" --upgrade
 
 ## Request Flow
 
-The base `dns.proxy.Proxy` model is stage-based:
+Pass an upstream resolver as `client` when creating a `dns.proxy.Proxy` or a subclass. The proxy requires this argument even if `process_question` answers some requests locally.
+
+The proxy processes each exchange in four stages:
 
 1. `process_question(exchange)` - mutate/short-circuit before upstream.
 2. upstream resolve (`dns.client.Plain` or `dns.client.HTTP`).
