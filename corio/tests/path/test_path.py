@@ -332,3 +332,175 @@ def test_search_files_returns_corio_paths(tmp_path):
 
     assert results == [source]
     assert all(isinstance(result, path.Path) for result in results)
+
+
+def make_dev_paths(tmp_path, name='sample'):
+    repo = path.Path(tmp_path / 'repo')
+    package = repo / name
+    package.mkdir(parents=True)
+    (repo / 'pyproject.toml').write_text(f"[project]\nname = '{name}'\n", encoding='utf-8')
+    (package / 'pyproject.package.toml').symlink_to(repo / 'pyproject.toml')
+    return path.PackagePaths(package)
+
+
+def make_installed_paths(tmp_path, name='sampleapp'):
+    package = path.Path(tmp_path / 'site-packages' / name)
+    package.mkdir(parents=True)
+    (package / 'pyproject.package.toml').write_text('[project]\n', encoding='utf-8')
+    return path.PackagePaths(package)
+
+
+def test_temp_uses_the_system_temp_directory():
+    from tempfile import gettempdir
+
+    assert path.Path.temp() == path.Path(gettempdir())
+
+
+def test_get_serializers_selects_env_pair_for_dotenv_name(tmp_path):
+    dotenv = path.Path(tmp_path / '.env')
+    read_data, write_data = dotenv.get_serializers()
+
+    assert read_data == dotenv.read_env
+    assert write_data == dotenv.write_env
+
+    unknown = path.Path(tmp_path / 'notes.unknown')
+    assert unknown.get_serializers() == (unknown.read_text, unknown.write_text)
+
+
+def test_app_returns_app_paths():
+    from corio.path.app import AppPaths
+
+    assert isinstance(path.Path.app(), AppPaths)
+
+
+def test_type_property_infers_file_type(tmp_path):
+    missing = path.Path(tmp_path / 'missing.dat')
+    assert missing.type is None
+
+    image = path.Path(tmp_path / 'image.dat')
+    image.write_bytes(b'\x89PNG\r\n\x1a\n' + b'\x00' * 16)
+    kind = image.type
+
+    assert kind is not None
+    assert kind.extension == 'png'
+    assert kind.mime == 'image/png'
+
+
+def test_created_uses_birthtime_when_the_platform_provides_it(tmp_path, monkeypatch):
+    from datetime import datetime, timezone
+
+    path_file = path.Path(tmp_path / 'file.txt')
+    path_file.write_text('x')
+
+    class StatResult:
+        st_birthtime = 1_700_000_000.0
+
+    monkeypatch.setattr(path_file, 'stat', lambda: StatResult())
+
+    assert path_file.created == datetime.fromtimestamp(1_700_000_000.0, tz=timezone.utc)
+
+
+def test_pydantic_helpers_round_trip_paths():
+    original = path.Path('/opt/data')
+
+    assert path.Path.__serialize_pydantic__(original) == '/opt/data'
+    assert path.Path.__deserialize_pydantic__('/opt/data') == original
+    assert path.Path.__deserialize_pydantic__(original) is original
+
+
+def test_metadata_read_requires_metadata_table(tmp_path):
+    package = path.Path(tmp_path / 'corio')
+    package.mkdir()
+    (package / 'pyproject.package.toml').write_text('[project]\nname = "corio"\n', encoding='utf-8')
+
+    with pytest.raises(KeyError):
+        path.PackagePaths(package).metadata
+
+
+def test_version_dev_is_declared_version_when_installed(tmp_path):
+    paths = make_installed_paths(tmp_path)
+    (paths.pyproject).write_text(
+        '[tool.corio.metadata]\nversion = "1.2.3"\n', encoding='utf-8'
+    )
+
+    assert paths.is_dev is False
+    assert paths.metadata.version_dev == '1.2.3'
+
+
+def test_dev_data_paths_are_under_the_repository_checkout(tmp_path, monkeypatch):
+    paths = make_dev_paths(tmp_path)
+    monkeypatch.setattr(path.PackagePaths, 'dev_repo', path.Path(tmp_path / 'fmtr-home' / 'repo'))
+
+    data = paths.data
+
+    assert paths.is_dev is True
+    assert data == tmp_path / 'fmtr-home' / 'repo' / 'sample' / 'data'
+    assert paths.cache == data / 'cache'
+    assert paths.artifact == data / 'artifact'
+    assert paths.source == data / 'source'
+    assert paths.hf == data / 'artifact' / 'hf'
+
+
+def test_repo_scoped_paths(tmp_path):
+    paths = make_dev_paths(tmp_path)
+
+    assert paths.pyproject_repo == paths.repo / 'pyproject.toml'
+    assert paths.docs == paths.repo / 'docs'
+    assert paths.docs_config == paths.repo / 'mkdocs.yml'
+    assert paths.ha_config == paths.repo / 'ha' / 'config.yaml'
+    assert paths.ha_addon == paths.repo / 'ha' / 'addon'
+    assert paths.ha_addon_changelog == paths.repo / 'ha' / 'addon' / 'CHANGELOG.md'
+    assert paths.ha_addon_config == paths.repo / 'ha' / 'addon' / 'config.yaml'
+    assert paths.changelog == paths.repo / 'CHANGELOG.md'
+    assert paths.docs_changelog == paths.repo / 'docs' / 'changelog' / 'changelog.md'
+    assert paths.readme == paths.repo / 'README.md'
+    assert paths.license == paths.repo / 'LICENSE'
+    assert paths.scripts == paths.repo / 'scripts'
+
+
+def test_package_scoped_paths(tmp_path):
+    paths = make_dev_paths(tmp_path)
+
+    assert paths.entrypoint == paths.path / 'entrypoint.py'
+    assert paths.entrypoints == paths.path / 'entrypoints'
+    assert paths.assets == paths.path / 'assets'
+    assert paths.tests == paths.path / 'tests'
+
+
+def test_env_path_uses_repo_when_dev_and_cwd_otherwise(tmp_path, monkeypatch):
+    dev = make_dev_paths(tmp_path)
+    assert dev.env == dev.repo / '.env'
+
+    installed = make_installed_paths(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    assert installed.env == path.Path(tmp_path) / '.env'
+
+
+def test_repr_shows_the_package_path(tmp_path):
+    paths = make_dev_paths(tmp_path)
+
+    assert repr(paths) == f'PackagePaths("{paths.path}")'
+
+
+@pytest.mark.parametrize(
+    'method',
+    [
+        'user_config_dir',
+        'site_config_dir',
+        'site_data_dir',
+        'user_cache_dir',
+        'user_state_dir',
+        'user_log_dir',
+    ],
+)
+def test_app_paths_wraps_every_appdirs_directory(monkeypatch, method):
+    import appdirs
+    from corio.path.app import AppPaths
+
+    expected = f'/tmp/corio-{method}'
+    monkeypatch.setattr(appdirs, method, lambda **_kwargs: expected)
+
+    value = getattr(AppPaths(), method)(appname='corio')
+
+    assert isinstance(value, path.Path)
+    assert str(value) == expected

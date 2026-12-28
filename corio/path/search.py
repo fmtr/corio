@@ -36,7 +36,7 @@ class Searchers:
     path: Path
 
     @cached_property
-    def files(self):
+    def files(self) -> Files:
         """
 
         Return the file searcher for this path.
@@ -45,7 +45,7 @@ class Searchers:
         return Files(self.path)
 
     @cached_property
-    def contents(self):
+    def contents(self) -> Contents:
         """
 
         Return the content searcher for this path.

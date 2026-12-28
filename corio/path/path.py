@@ -16,7 +16,11 @@ from corio.constants import Constants
 from corio.strings import join_natural
 
 if typing.TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from corio.path.app import AppPaths
     from corio.path.search import Searchers
+    from corio.version import Version
 
 
 class Path(type(Path())):
@@ -152,7 +156,7 @@ class Path(type(Path())):
         data = dict(data)
         return data
 
-    def write_env(self, obj: dict[str, str]):
+    def write_env(self, obj: dict[str, str]) -> None:
         """
 
         Write to .env file
@@ -164,7 +168,7 @@ class Path(type(Path())):
         for key, value in obj.items():
             set_key(self, str(key), str(value), quote_mode="auto")
 
-    def read_data(self):
+    def read_data(self) -> Any:
         """
 
         Read data inferring format from file extension.
@@ -173,7 +177,7 @@ class Path(type(Path())):
         read_data, write_data = self.get_serializers()
         return read_data()
 
-    def write_data(self, obj) -> int:
+    def write_data(self, obj: Any) -> int:
         """
 
         Write data inferring format from file extension.
@@ -220,7 +224,7 @@ class Path(type(Path())):
             txt=(self.read_text, self.write_text),
         )
 
-    def mkdirf(self):
+    def mkdirf(self) -> None:
         """
 
         Convenience method for creating directory with parents
@@ -228,7 +232,7 @@ class Path(type(Path())):
         """
         return self.mkdir(parents=True, exist_ok=True)
 
-    def rmtree(self):
+    def rmtree(self) -> None:
         """
 
         Remove this directory tree.
@@ -236,7 +240,7 @@ class Path(type(Path())):
         """
         return shutil.rmtree(self)
 
-    def chown(self, user: str, recurse: bool = False):
+    def chown(self, user: str, recurse: bool = False) -> None:
         """
 
         Change owner for this path, optionally recursing into children.
@@ -282,7 +286,7 @@ class Path(type(Path())):
         return new
 
     @property
-    def exist(self):
+    def exist(self) -> bool:
         """
 
         Exists as property
@@ -291,18 +295,18 @@ class Path(type(Path())):
         return super().exists()
 
     @classmethod
-    def app(cls):
+    def app(cls) -> AppPaths:
         """
 
         Convenience method for getting application paths
 
         """
-        from corio import path
+        from corio.path.app import AppPaths
 
-        return path.AppPaths()
+        return AppPaths()
 
     @property
-    def type(self):
+    def type(self) -> Any:
         """
 
         Infer file type, extension, etc.
@@ -310,9 +314,9 @@ class Path(type(Path())):
         """
         if not self.exists():
             return None
-        from corio import path
+        from corio.path.type import guess
 
-        kind = path.guess(str(self.absolute()))
+        kind = guess(str(self.absolute()))
         return kind
 
     @property
@@ -376,7 +380,7 @@ class Path(type(Path())):
         return self._timestamp_utc(st.st_birthtime)
 
     @classmethod
-    def __get_pydantic_core_schema__(cls, source, handler):
+    def __get_pydantic_core_schema__(cls, source: Any, handler: Any) -> Any:
         """
 
         Support Pydantic de/serialization and validation
@@ -408,7 +412,7 @@ class Path(type(Path())):
         return str(self)
 
     @classmethod
-    def __deserialize_pydantic__(cls, data) -> Self:
+    def __deserialize_pydantic__(cls, data: Any) -> Self:
         """
 
         Deserialize from string
@@ -419,7 +423,7 @@ class Path(type(Path())):
         return cls(data)
 
     @property
-    def chdir(self):
+    def chdir(self) -> Iterator[Path]:
         """
 
         Return change dir context manager
@@ -427,7 +431,7 @@ class Path(type(Path())):
         """
         return chdir(self)
 
-    def find_up(self, name) -> Self:
+    def find_up(self, name: str) -> Self:
         """
 
         Walk up the directory tree looking for the file name
@@ -451,9 +455,18 @@ class Path(type(Path())):
 
 
 class FromCallerMixin:
-    """ """
+    """
 
-    def from_caller(self):
+    Mixin exposing the caller's source path.
+
+    """
+
+    def from_caller(self) -> Path:
+        """
+
+        Return the directory of the calling module
+
+        """
         from corio.inspection import get_call_path
 
         path = get_call_path(offset=3).parent
@@ -534,7 +547,12 @@ class Metadata:
         return str(version)
 
     @property
-    def version_obj(self):
+    def version_obj(self) -> Version:
+        """
+
+        Return the declared version parsed into a version object
+
+        """
         from corio.version import Version
 
         version = Version.parse(self.version)
@@ -542,7 +560,11 @@ class Metadata:
 
 
 class InvalidCorioRepoError(RuntimeError):
-    """Raised when a path does not identify a valid Corio repository."""
+    """
+
+    Raised when a path does not identify a valid Corio repository.
+
+    """
 
 
 class PackagePaths(FromCallerMixin):
@@ -557,7 +579,7 @@ class PackagePaths(FromCallerMixin):
     dev_repo = dev / Constants.DIR_NAME_REPO
     data_global = dev / Constants.DIR_NAME_DATA
 
-    def __init__(self, path: Path | None = None):
+    def __init__(self, path: Path | None = None) -> None:
         """
 
         Use calling module path as default path, if not otherwise specified.
@@ -804,7 +826,11 @@ class PackagePaths(FromCallerMixin):
 
     @property
     def assets(self) -> Path:
-        """Path of package assets shipped with the distribution."""
+        """
+
+        Path of package assets shipped with the distribution.
+
+        """
         return self.path / "assets"
 
     @property
@@ -836,7 +862,7 @@ class PackagePaths(FromCallerMixin):
 
 
 @contextmanager
-def chdir(path: Path):
+def chdir(path: Path) -> Iterator[Path]:
     """
 
     Set CWD temporarily using a context manager
