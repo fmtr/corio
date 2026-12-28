@@ -418,6 +418,8 @@
       
         
       
+        
+      
     
     
     
@@ -2293,6 +2295,34 @@
     
   
     2.22.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/2.22.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.22.6
   
 
     
@@ -4445,7 +4475,8 @@
 <div class="language-bash highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"corio[dns]"</span><span class="w"> </span>--upgrade
 </code></pre></div>
 <h2 id="request-flow">Request Flow</h2>
-<p>The base <code>dns.proxy.Proxy</code> model is stage-based:</p>
+<p>Pass an upstream resolver as <code>client</code> when creating a <code>dns.proxy.Proxy</code> or a subclass. The proxy requires this argument even if <code>process_question</code> answers some requests locally.</p>
+<p>The proxy processes each exchange in four stages:</p>
 <ol>
 <li><code>process_question(exchange)</code> - mutate/short-circuit before upstream.</li>
 <li>upstream resolve (<code>dns.client.Plain</code> or <code>dns.client.HTTP</code>).</li>
