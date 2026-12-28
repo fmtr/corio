@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import inspect
 from cached_classproperty import cached_classproperty
 from pydantic import BaseModel
@@ -7,6 +9,10 @@ from pydantic.json_schema import SkipJsonSchema
 from pydantic_core import PydanticUndefined, PydanticUndefinedType
 from typing import ClassVar, List, Any, Dict
 from typing_extensions import TypeForm
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from corio.datatype import is_optional, none_else
 from corio.function import ccp
@@ -30,7 +36,16 @@ class Field(FieldInfo):
     SKIP_SCHEMA: ClassVar[bool] = False
     CONFIG: ClassVar[dict[str, Any] | None] = None
 
-    def __init__(self, annotation=Empty, default=Empty, description=None, title=None, fills=None, skip_schema=None, **kwargs):
+    def __init__(
+            self,
+            annotation: Any = Empty,
+            default: Any = Empty,
+            description: str | None = None,
+            title: str | None = None,
+            fills: dict[str, Any] | None = None,
+            skip_schema: bool | None = None,
+            **kwargs: Any,
+    ) -> None:
         """
 
         Infer default from type annotation, if enabled, use class/argument fills to create titles/descriptions, etc.
@@ -73,7 +88,7 @@ class Field(FieldInfo):
 
         return cls.NAME
 
-    def get_default_auto(self, default) -> type[Any] | None | PydanticUndefinedType:
+    def get_default_auto(self, default: Any) -> Any:
         """
 
         Infer default, if not specified.
@@ -91,7 +106,7 @@ class Field(FieldInfo):
         else:
             return Required
 
-    def get_title_auto(self, mask) -> str | None:
+    def get_title_auto(self, mask: str | None) -> str | None:
         """
 
         Get title from classname/mask
@@ -106,7 +121,7 @@ class Field(FieldInfo):
 
         return None
 
-    def get_desc(self, mask) -> str | None:
+    def get_desc(self, mask: str | None) -> str | None:
         """
 
         Fill description mask, if specified
@@ -121,7 +136,7 @@ class Field(FieldInfo):
         return None
 
 
-def to_df(*objs, name_value='value'):
+def to_df(*objs: Any, name_value: str = 'value') -> pd.DataFrame:
     """
 
     DataFrame representation of Data Models as rows.
@@ -139,7 +154,7 @@ def to_df(*objs, name_value='value'):
 
     df = tabular.DataFrame(rows)
     if 'id' in df.columns:
-        df.set_index('id', inplace=True, drop=True)
+        df = df.set_index('id', drop=True)
     return df
 
 
@@ -147,6 +162,7 @@ class MixinArbitraryTypes:
     """
 
     Convenience for when non-serializable types are needed
+
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
@@ -162,7 +178,7 @@ class Base(BaseModel):
 
     FIELDS: ClassVar[List[Field] | Dict[str, Field]] = []
 
-    def __init_subclass__(cls, **kwargs):
+    def __init_subclass__(cls, **kwargs: Any) -> None:
         """
 
         Fetch aggregated fields metadata from the hierarchy and set annotations and FieldInfo objects in the class.
@@ -195,7 +211,7 @@ class Base(BaseModel):
             setattr(cls, name, field)
             cls.__annotations__[name] = field.annotation
 
-    def to_df(self, **kwargs):
+    def to_df(self, **kwargs: Any) -> pd.DataFrame:
         """
 
         DataFrame representation of Data Model.
@@ -208,7 +224,7 @@ class Base(BaseModel):
         return df
 
     @classmethod
-    def to_df_empty(cls):
+    def to_df_empty(cls) -> pd.DataFrame:
         """
 
         Empty DataFrame
@@ -228,21 +244,15 @@ class Root(RootModel):
 
     """
 
-    def to_df(self, **kwargs):
+    def to_df(self, **kwargs: Any) -> pd.DataFrame:
         """
 
         DataFrame representation with items as rows.
 
         """
-
-        """
-
-        DataFrame representation of Data Model.
-
-        """
         from corio import tabular
 
-        data = [item.model_dump(**kwargs) for item in self.items]
+        data = [item.model_dump(**kwargs) for item in self.root]
         dfs = [tabular.pd.json_normalize(datum, sep='_') for datum in data]
         df = tabular.pd.concat(dfs, axis=tabular.CONCAT_VERTICALLY)
         return df

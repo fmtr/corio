@@ -1,6 +1,10 @@
+import io
+
 import deepdiff
 import numpy as np
 import pandas as pd
+
+from typing import Any
 
 from corio.iterator import dedupe
 
@@ -13,7 +17,12 @@ CONCAT_HORIZONTALLY = 1
 CONCAT_VERTICALLY = 0
 
 
-def normalize_nan(df, value=np.nan):
+def normalize_nan(df: Table, value: Any = np.nan) -> Table:
+    """
+
+    Replace all missing-value variants with the given value.
+
+    """
     return df.replace({pd.NA: value, None: value, np.nan: value})
 
 
@@ -24,7 +33,7 @@ class Differ:
 
     """
 
-    def __init__(self, left: Table, right: Table):
+    def __init__(self, left: Table, right: Table) -> None:
 
         self.cols = dedupe(left.columns.tolist() + right.columns.tolist())
         self.rows = dedupe(left.index.values.tolist() + right.index.values.tolist())
@@ -51,7 +60,7 @@ class Differ:
                 continue
             df[col] = None
 
-        df = pd.read_json(df.to_json(date_format='iso'))
+        df = pd.read_json(io.StringIO(df.to_json(date_format='iso')))
         df = normalize_nan(df, value=None)
 
         return df
