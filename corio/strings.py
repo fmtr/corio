@@ -3,7 +3,8 @@ from string import Formatter
 import re
 from dataclasses import dataclass
 from textwrap import dedent
-from typing import Any, Iterator, List, NamedTuple
+from collections.abc import Iterable
+from typing import Any, Iterator, List, NamedTuple, Self
 
 from corio.datatype import is_none
 
@@ -24,7 +25,11 @@ class Portion(NamedTuple):
 
 
 def get_portions(match: re.Match) -> Iterator[Portion]:
-    """Iterate over unmatched and captured portions of a regex match."""
+    """
+
+    Iterate over unmatched and captured portions of a regex match.
+
+    """
     cursor = match.start()
     if not match.groups():
         yield Portion(match.group(0), captured=False)
@@ -76,7 +81,7 @@ def get_var_name(string: str) -> str:
     return name
 
 
-def format_data(value, **kwargs):
+def format_data(value: Any, **kwargs: Any) -> Any:
     """
 
     Format a complex object
@@ -126,7 +131,13 @@ class Truncation:
     was_truncated: bool = False
 
 
-def truncate(text, length=None, sep=ELLIPSIS, return_type=str, flatten_text=True):
+def truncate(
+        text: str,
+        length: int | None = None,
+        sep: str = ELLIPSIS,
+        return_type: type = str,
+        flatten_text: bool = True,
+) -> str | Truncation:
     """
 
     Truncate a string to length characters
@@ -154,7 +165,13 @@ def truncate(text, length=None, sep=ELLIPSIS, return_type=str, flatten_text=True
         )
 
 
-def truncate_mid(text, length=None, sep=ELLIPSIS, return_type=str, flatten_text=True):
+def truncate_mid(
+        text: str,
+        length: int | None = None,
+        sep: str = ELLIPSIS,
+        return_type: type = str,
+        flatten_text: bool = True,
+) -> str | Truncation:
     """
 
     Truncate a string to `length` characters in the middle.
@@ -184,7 +201,7 @@ def truncate_mid(text, length=None, sep=ELLIPSIS, return_type=str, flatten_text=
         )
 
 
-def flatten(raw, sep=' '):
+def flatten(raw: str, sep: str = ' ') -> str:
     """
 
     Flatten a multiline string to a single line
@@ -196,7 +213,7 @@ def flatten(raw, sep=' '):
     return text
 
 
-def join(strings, sep=' '):
+def join(strings: Iterable[Any], sep: str = ' ') -> str:
     """
 
     Join a list of strings while removing Nones
@@ -212,7 +229,13 @@ MASK_IDENTITY = '{}'
 MASK_QUOTE = '"{}"'
 
 
-def join_natural(items, sep=', ', conj='and', mask=MASK_IDENTITY, if_empty=f'({None})'):
+def join_natural(
+        items: Iterable[Any],
+        sep: str = ', ',
+        conj: str = 'and',
+        mask: str = MASK_IDENTITY,
+        if_empty: str = f'({None})',
+) -> str:
     """
 
     Natural language list
@@ -239,13 +262,13 @@ class Mask:
 
     """
 
-    def __init__(self, mask: str):
+    def __init__(self, mask: str) -> None:
         self.mask = trim(mask)
         self.mask_data = parse_string(self.mask)
         self.kwargs = {}
         self.args = []
 
-    def format(self, *args, **kwargs):
+    def format(self, *args: Any, **kwargs: Any) -> str | Self:
         """
 
         If the string is complete, return it, else store field values
@@ -254,26 +277,43 @@ class Mask:
         self.args += list(args)
         self.kwargs.update(kwargs)
         try:
-            text = self.mask.format(*args, **self.kwargs)
+            text = self.mask.format(*self.args, **self.kwargs)
             return text
         except (KeyError, IndexError):
             return self
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
 
         Force string output, leaving any unfilled slots as-is.
 
         """
 
-        fills = {}
+        parts = []
+        automatic = 0
+        for literal, name, spec, conversion in self.mask_data:
+            parts.append(literal)
+            if name is None:
+                continue
 
-        for seg in self.mask_data:
-            if seg.field_name:
-                fill = self.kwargs.get(seg.field_name, f'{{{seg.field_name}}}')
-                fills[seg.field_name] = fill
+            field = name
+            if name == '':
+                field = str(automatic)
+                automatic += 1
 
-        return self.mask.format(**fills)
+            suffix = f'!{conversion}' if conversion else ''
+            if spec:
+                suffix += f':{spec}'
+            root = field.split('.', 1)[0].split('[', 1)[0]
+            available = int(root) < len(self.args) if root.isdecimal() else root in self.kwargs
+            if not available:
+                parts.append('{' + name + suffix + '}')
+                continue
+
+            template = '{' + field + suffix + '}'
+            parts.append(template.format(*self.args, **self.kwargs))
+
+        return ''.join(parts)
 
 def trim(*texts: str) -> str:
     """
