@@ -1,4 +1,5 @@
 import dataclasses
+from typing import Any, Self
 
 from corio import env as env
 from corio.constants import Constants
@@ -21,7 +22,7 @@ class ShellDebug:
     # timestamp: datetime=dataclasses.field(default_factory=datetime.now)
 
     @classmethod
-    def from_path(cls, path_str):
+    def from_path(cls, path_str: str) -> Self:
         """
 
         Get debug info from path
@@ -34,18 +35,18 @@ class ShellDebug:
         return self
 
     @property
-    def env(self):
+    def env(self) -> dict[str, str]:
         return env.get_dict()
 
 
 def trace(
-        is_debug=None,
+        is_debug: bool | None = None,
         host=env.get(Constants.FMTR_REMOTE_DEBUG_HOST_KEY, Constants.FMTR_REMOTE_DEBUG_HOST_DEFAULT),
         port=Constants.FMTR_REMOTE_DEBUG_PORT_DEFAULT,
-        stdout_to_server=True,
-        stderr_to_server=True,
-        **kwargs
-):
+        stdout_to_server: bool = True,
+        stderr_to_server: bool = True,
+        **kwargs: Any,
+) -> None:
     """
 
     Connect to PyCharm debugger if enabled
@@ -66,7 +67,7 @@ def trace(
     pydevd_pycharm.settrace(host, port=port, stdout_to_server=stdout_to_server, stderr_to_server=stderr_to_server, **kwargs)
 
 
-def debug_shell():
+def debug_shell() -> None:
     """
 
     Starts a debug shell by initializing a `ShellDebug` object from a given path

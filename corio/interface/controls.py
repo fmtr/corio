@@ -1,7 +1,8 @@
 import flet as ft
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Optional
+from collections.abc import Callable
+from typing import Any, Optional
 
 from corio.logs import logger
 
@@ -13,7 +14,12 @@ class SliderSteps(ft.Slider):
 
     """
 
-    def __init__(self, *args, min=10, max=100, step=10, **kwargs):
+    def __init__(self, *args, min: int = 10, max: int = 100, step: int = 10, **kwargs) -> None:
+        """
+
+        Convert a step size into slider divisions
+
+        """
         self.step = step
         divisions = (max - min) // step
         super().__init__(*args, min=min, max=max, divisions=divisions, **kwargs)
@@ -26,7 +32,7 @@ class Cell(ft.DataCell):
 
     """
 
-    def __init__(self, series, column):
+    def __init__(self, series: Any, column: str) -> None:
         """
 
         Store context
@@ -39,7 +45,7 @@ class Cell(ft.DataCell):
         super().__init__(self.gesture_detector)
 
     @cached_property
-    def text(self):
+    def text(self) -> ft.Text:
         """
 
         Cell contents text
@@ -49,7 +55,7 @@ class Cell(ft.DataCell):
         return ft.Text(str(self.value), color=self.color, bgcolor=self.bgcolor)
 
     @property
-    def color(self):
+    def color(self) -> str | None:
         """
 
         Basic conditional formatting
@@ -61,7 +67,7 @@ class Cell(ft.DataCell):
             return None
 
     @property
-    def bgcolor(self):
+    def bgcolor(self) -> str | None:
         """
 
         Basic conditional formatting
@@ -70,7 +76,7 @@ class Cell(ft.DataCell):
         return None
 
     @cached_property
-    def gesture_detector(self):
+    def gesture_detector(self) -> ft.GestureDetector:
         """
 
         Make arbitrary content clickable
@@ -78,7 +84,7 @@ class Cell(ft.DataCell):
         """
         return ft.GestureDetector(content=self.text, on_tap=self.click_tap, on_double_tap=self.click_double_tap)
 
-    async def click_tap(self, event: ft.TapEvent):
+    async def click_tap(self, event: ft.TapEvent) -> Any:
         """
 
         Default cell click behavior — override in subclass if needed
@@ -88,7 +94,7 @@ class Cell(ft.DataCell):
         event.page.update()
         return value
 
-    async def click(self, event: Optional[ft.TapEvent] = None):
+    async def click(self, event: Optional[ft.TapEvent] = None) -> Any:
         """
 
         Default cell click behavior — override in subclass if needed
@@ -96,7 +102,7 @@ class Cell(ft.DataCell):
         """
         logger.info(f"Clicked {self.column=} {self.series.name=} {self.value=}")
 
-    async def click_double_tap(self, event: ft.TapEvent):
+    async def click_double_tap(self, event: ft.TapEvent) -> Any:
         """
 
         Default cell click behavior — override in subclass if needed
@@ -106,7 +112,7 @@ class Cell(ft.DataCell):
         event.page.update()
         return value
 
-    async def double_click(self, event: Optional[ft.TapEvent] = None):
+    async def double_click(self, event: Optional[ft.TapEvent] = None) -> Any:
         """
 
         Default cell double click behavior — override in subclass if needed
@@ -124,7 +130,12 @@ class Row(ft.DataRow):
 
     TypesCells = {None: Cell}
 
-    def __init__(self, series):
+    def __init__(self, series: Any) -> None:
+        """
+
+        Build cells from a data series
+
+        """
         self.series = series
         super().__init__(self.cells_controls, color=self.row_color)
 
@@ -155,7 +166,7 @@ class Row(ft.DataRow):
                 controls.append(cell)
         return controls
 
-    def __getitem__(self, item) -> list[Cell]:
+    def __getitem__(self, item: str) -> list[Cell]:
         """
 
         Get cells by column name
@@ -164,7 +175,7 @@ class Row(ft.DataRow):
         return self.cells_data[item]
 
     @property
-    def row_color(self):
+    def row_color(self) -> str | None:
         """
 
         Basic conditional formatting
@@ -180,7 +191,7 @@ class Column(ft.DataColumn):
 
     """
 
-    def __init__(self, col_name: str):
+    def __init__(self, col_name: str) -> None:
         """
 
         Store context
@@ -192,7 +203,7 @@ class Column(ft.DataColumn):
         super().__init__(label=self.text)
 
     @cached_property
-    def text(self):
+    def text(self) -> ft.Text:
         """
 
         Cell contents text
@@ -201,7 +212,7 @@ class Column(ft.DataColumn):
         return ft.Text(str(self.col_name), weight=self.weight)
 
     @property
-    def weight(self):
+    def weight(self) -> ft.FontWeight:
         """
 
         Default bold headers
@@ -220,7 +231,7 @@ class Table(ft.DataTable):
     TypesRows = {None: Row}
     TypesColumns = {None: Column}
 
-    def __init__(self, df):  # todo move to submodule with tabular deps
+    def __init__(self, df: Any) -> None:  # todo move to submodule with tabular deps
         """
 
         Set columns/rows using relevant types
@@ -283,7 +294,7 @@ class Table(ft.DataTable):
                 controls.append(row)
         return controls
 
-    def __getitem__(self, item) -> list[Row]:
+    def __getitem__(self, item: Any) -> list[Row]:
         """
 
         Get row by index
@@ -318,7 +329,7 @@ class NotificationBar(ft.SnackBar):
         logger.exception: NotificationDatum(color=ft.Colors.RED_ACCENT, icon=ft.Icons.REPORT),
     }
 
-    def __init__(self, msg: str, method=logger.info):
+    def __init__(self, msg: str, method: Callable = logger.info) -> None:
         """
 
         Log the message immediately, otherwise configure notification bar icon/color.
@@ -342,7 +353,7 @@ class NotificationBar(ft.SnackBar):
         """
         return self.DATA[self.method]
 
-    def show(self, page: ft.Page):
+    def show(self, page: ft.Page) -> None:
         """
 
         Show the notification on the relevant page.

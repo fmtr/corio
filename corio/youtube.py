@@ -47,7 +47,7 @@ class AudioStreamDownloader:
 
     """
 
-    def __init__(self, url_or_id: str):
+    def __init__(self, url_or_id: str) -> None:
         """
 
         Initialise with URL or video ID

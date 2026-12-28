@@ -28,7 +28,11 @@ class Signals(StrEnum):
 
 @dataclass
 class Configurer:
-    """Configure Logfire and OTLP exporters for a service."""
+    """
+
+    Configure Logfire and OTLP exporters for a service.
+
+    """
 
     OTEL_TO_NATIVE: ClassVar[dict[int, int]] = {
         1: 1,  # trace

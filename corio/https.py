@@ -9,11 +9,15 @@ logs.logger.instrument_httpx()
 
 
 class ClientBase:
-    """Shared defaults for synchronous and asynchronous HTTP clients."""
+    """
+
+    Shared defaults for synchronous and asynchronous HTTP clients.
+
+    """
 
     TIMEOUT = 10
 
-    def __init__(self, *args, timeout: float = TIMEOUT, retries: int = 10, **kwargs):
+    def __init__(self, *args, timeout: float = TIMEOUT, retries: int = 10, **kwargs) -> None:
         self.retries = retries
         super().__init__(*args, transport=self.transport, timeout=timeout, **kwargs)
 
@@ -43,11 +47,19 @@ class ClientBase:
 
 
 class Client(ClientBase, httpx.Client):
-    """Instrumented synchronous HTTP client."""
+    """
+
+    Instrumented synchronous HTTP client.
+
+    """
 
 
 class AsyncClient(ClientBase, httpx.AsyncClient):
-    """Instrumented asynchronous HTTP client."""
+    """
+
+    Instrumented asynchronous HTTP client.
+
+    """
 
 
 client = Client()

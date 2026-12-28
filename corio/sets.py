@@ -11,7 +11,7 @@ from pydantic_settings import (
     PydanticBaseSettingsSource,
     YamlConfigSettingsSource,
 )
-from typing import ClassVar, Any, Self
+from typing import Any, ClassVar, NoReturn, Self
 
 from corio import Constants, dm, strings
 from corio.function import ccp
@@ -44,13 +44,21 @@ class SubcommandResult:
 
 
 class SubCommand(dm.Base):
-    """Base for models that dispatch CLI subcommands."""
+    """
 
-    async def run(self):
+    Base for models that dispatch CLI subcommands.
+
+    """
+
+    async def run(self) -> SubcommandResult:
         return await self.run_subs()
 
     async def run_subs(self) -> SubcommandResult:
-        """Run the selected CLI subcommand, if any."""
+        """
+
+        Run the selected CLI subcommand, if any.
+
+        """
         from pydantic_settings import get_subcommand
 
         command = get_subcommand(self, is_required=False, cli_exit_on_error=False)
@@ -64,21 +72,29 @@ class SubCommand(dm.Base):
         result = self.exit(result)
         return SubcommandResult(ran=True, result=result)
 
-    def launch(self):
-        """Run this CLI model from a synchronous entrypoint."""
+    def launch(self) -> SubcommandResult:
+        """
+
+        Run this CLI model from a synchronous entrypoint.
+
+        """
         return asyncio.run(self.run())
 
-    def exit(self, result):
+    def exit(self, result: Any) -> NoReturn:
         raise SystemExit(result)
 
 
 class BaseCLI(BaseSettings, SubCommand):
-    """Base settings class that reads configuration only from the CLI."""
+    """
+
+    Base settings class that reads configuration only from the CLI.
+
+    """
 
     ENV_NESTED_DELIMITER: ClassVar = Constants.ENV_NESTED_DELIMITER
 
     @classmethod
-    def launch_cli(cls):
+    def launch_cli(cls) -> Any:
         """
 
         Report invalid settings as usage errors before dispatching commands.
@@ -215,7 +231,11 @@ class BaseCLI(BaseSettings, SubCommand):
 
 
 class Base(BaseCLI):
-    """Settings base supporting init, CLI, environment, dotenv, and YAML sources."""
+    """
+
+    Settings base supporting init, CLI, environment, dotenv, and YAML sources.
+
+    """
 
     paths: ClassVar = paths
     config: Path | None = None
@@ -310,7 +330,7 @@ class Base(BaseCLI):
         return cls.paths.env
 
     @classmethod
-    def get_env_prefix(cls):
+    def get_env_prefix(cls) -> str:
         """
 
         Get environment variable prefix, which depends on whether the package is a namespace/singleton.
@@ -322,7 +342,7 @@ class Base(BaseCLI):
         return prefix
 
     @property
-    def version(self):
+    def version(self) -> str:
         """
 
         Read version from package metadata.

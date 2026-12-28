@@ -18,7 +18,7 @@ def hash_unit(value: str) -> float:
     return float(crc32(value) & 0xffffffff) / 2 ** 32
 
 
-def get_hash_readable(string, length=None):
+def get_hash_readable(string: str, length: int | None = None) -> str:
     """
 
     Get hash optimised for information density and readability.

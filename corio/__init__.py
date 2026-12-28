@@ -33,7 +33,7 @@ except ImportError as exception:
     merge = MissingExtraMockModule('merging', exception)
 
 
-def get_version():
+def get_version() -> str:
     """
 
     Defer reading version

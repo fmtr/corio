@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 
@@ -21,7 +22,7 @@ class SemanticManager:
         self.embs = self.vectorise()
         logger.info(f"Vectorising complete.")
 
-    def vectorise(self):
+    def vectorise(self) -> np.ndarray:
         """
 
         Vectorise the corpus
@@ -30,7 +31,7 @@ class SemanticManager:
         embs = self.model.encode(self.data.tolist())
         return embs
 
-    def get_sims(self, string: str):
+    def get_sims(self, string: str) -> np.ndarray:
         """
 
         Get similarities between query string and corpus
@@ -41,7 +42,7 @@ class SemanticManager:
         sims = self.model.similarity(self.embs, embs_query).squeeze().numpy()
         return sims
 
-    def get_matches(self, string: str, top_n: int = 20):
+    def get_matches(self, string: str, top_n: int = 20) -> pd.Series:
         """
 
         Get the Top N matches between query string and corpus

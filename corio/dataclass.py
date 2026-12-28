@@ -1,9 +1,10 @@
 from dataclasses import fields as get_fields_tuple
+from typing import Any
 
 from corio.tools import EMPTY
 
 
-def get_fields(cls, **filters) -> dict:
+def get_fields(cls: type, **filters: Any) -> dict[str, Any]:
     """
 
     Get a dictionary of fields from a dataclass.
@@ -17,7 +18,7 @@ def get_fields(cls, **filters) -> dict:
     return fields
 
 
-def get_metadata(cls, **filters) -> dict:
+def get_metadata(cls: type, **filters: Any) -> dict[str, dict]:
     """
 
     Get a dictionary of fields metadata from a dataclass.
@@ -28,10 +29,16 @@ def get_metadata(cls, **filters) -> dict:
     return metadata
 
 
-def get_enabled_fields(cls, name, enabled=True, default=EMPTY, **filters):
+def get_enabled_fields(
+        cls: type,
+        name: str | dict,
+        enabled: bool = True,
+        default: Any = EMPTY,
+        **filters: Any,
+) -> list[str]:
     """
 
-    Get a dictionary of fields metadata from a dataclass filtered by enabled fields.
+    Get the names of the dataclass fields whose metadata flag is enabled.
 
     """
     metadata = get_metadata(cls, **filters)

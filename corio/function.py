@@ -1,12 +1,12 @@
 import cached_classproperty
 import functools
 import inspect
-from typing import Tuple, Callable, Self
+from typing import Any, Callable, Self
 
 from corio import context as context_
 
 
-def combine_args_kwargs(args: dict=None, kwargs: dict=None) -> dict:
+def combine_args_kwargs(args: list | None = None, kwargs: dict | None = None) -> dict | list:
     """
 
     Combines arguments and keyword arguments into a single dictionary.
@@ -21,7 +21,7 @@ def combine_args_kwargs(args: dict=None, kwargs: dict=None) -> dict:
     return args
 
 
-def split_args_kwargs(args_kwargs: dict) -> Tuple[list, dict]:
+def split_args_kwargs(args_kwargs: list | dict) -> tuple[list, dict]:
     """
 
     Splits arguments and keyword arguments into a list and a dictionary.
@@ -45,7 +45,7 @@ class MethodDecorator:
 
     CONTEXT_KEY = 'context'
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
 
         Initialise the decorator itself with any arguments
@@ -63,7 +63,7 @@ class MethodDecorator:
         functools.update_wrapper(self, func)
         return self
 
-    def __get__(self, instance, owner):
+    def __get__(self, instance: Any, owner: type) -> Callable:
         """
 
         Wrap bound method at runtime, call start/stop within context.
@@ -73,7 +73,7 @@ class MethodDecorator:
             return self.func
 
         if inspect.iscoroutinefunction(self.func):
-            async def async_wrapper(*args, **kwargs):
+            async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
                 with self.get_context(instance):
                     self.start(instance, *args, **kwargs)
                     result = await self.func(instance, *args, **kwargs)
@@ -83,7 +83,7 @@ class MethodDecorator:
             return async_wrapper
 
         else:
-            def sync_wrapper(*args, **kwargs):
+            def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
                 with self.get_context(instance):
                     self.start(instance, *args, **kwargs)
                     result = self.func(instance, *args, **kwargs)
@@ -92,7 +92,7 @@ class MethodDecorator:
 
             return sync_wrapper
 
-    def get_context(self, instance):
+    def get_context(self, instance: Any):
         """
 
         If the instance has a context attribute, use that - otherwise use a null context.
@@ -103,10 +103,10 @@ class MethodDecorator:
             return context
         return context_.null()
 
-    def start(self, instance, *args, **kwargs):
+    def start(self, instance: Any, *args: Any, **kwargs: Any) -> None:
         pass
 
-    def stop(self, instance, *args, **kwargs):
+    def stop(self, instance: Any, *args: Any, **kwargs: Any) -> None:
         pass
 
 

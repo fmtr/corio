@@ -1,6 +1,6 @@
 from dataclasses import dataclass, asdict
 from functools import cached_property
-from typing import List, Any
+from typing import Any, List, Self
 
 import regex as re
 
@@ -21,7 +21,12 @@ MASK_GROUP = '(?:{pattern})'
 MASK_NAMED = r"(?P<{key}>{pattern})"
 
 
-def alt(*patterns):
+def alt(*patterns: str) -> str:
+    """
+
+    Combine patterns into a sorted alternation group.
+
+    """
     patterns = sorted(patterns, key=len, reverse=True)
     pattern = '|'.join(patterns)
     pattern = MASK_GROUP.format(pattern=pattern)
@@ -29,10 +34,16 @@ def alt(*patterns):
 
 @dataclass
 class Key:
+    """
+
+    Base for regex-rule keys defined as dataclass fields.
+
+    """
+
     RECORD_SEP = '␞'
     FILLS = None
 
-    def flatten(self, data):
+    def flatten(self, data: dict[str, str]) -> str:
         """
 
         Flatten/serialise dictionary data
@@ -43,7 +54,7 @@ class Key:
         return string
 
     @cached_property
-    def pattern(self):
+    def pattern(self) -> str:
         """
 
         Serialise to pattern
@@ -60,7 +71,7 @@ class Key:
         return pattern
 
     @cached_property
-    def rx(self):
+    def rx(self) -> re.Pattern:
         """
 
         Compile to Regular Expression
@@ -69,7 +80,7 @@ class Key:
         return re.compile(self.pattern)
 
     @cached_property
-    def string(self):
+    def string(self) -> str:
         """
 
         Serialise to string
@@ -79,7 +90,7 @@ class Key:
         return string
 
     @cached_property
-    def fills(self):
+    def fills(self) -> dict[str, str]:
         """
 
         Add key names as regex group names
@@ -88,7 +99,7 @@ class Key:
         return {key: MASK_NAMED.format(key=key, pattern=value) for key, value in self.FILLS.items()}
 
 
-    def transform(self, match: re.Match):
+    def transform(self, match: re.Match) -> Self:
         """
 
         Transform match object into a new object of the same type.
@@ -127,7 +138,7 @@ class Transformer:
     default: Any = None
     is_recursive: bool = False
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """
 
         Compile on init
@@ -135,7 +146,7 @@ class Transformer:
         """
         return self.compile(clear=False)
 
-    def compile(self, clear=True):
+    def compile(self, clear: bool = True) -> None:
         """
 
         Re/compile regex pattern, invalidating existing caches if recompile.
@@ -245,7 +256,7 @@ class Transformer:
         history = []
         previous = key
 
-        def get_history_str():
+        def get_history_str() -> str:
             return join(history, sep=Constants.ARROW_SEP)
 
         while True:

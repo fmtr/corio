@@ -3,6 +3,7 @@ import socket
 import uuid
 from dataclasses import dataclass, field
 from functools import cached_property
+from typing import Self
 
 get_hostname = socket.gethostname
 get_fqdn = socket.getfqdn
@@ -13,7 +14,7 @@ class MAC:
     value: int = field(default_factory=uuid.getnode)
 
     @classmethod
-    def from_string(cls, s: str):
+    def from_string(cls, s: str) -> Self:
         """
 
         Initialise from a string.
@@ -23,11 +24,11 @@ class MAC:
         return cls(int(s, 16))
 
     @cached_property
-    def int(self):
+    def int(self) -> int:
         return self.value
 
     @cached_property
-    def hex(self):
+    def hex(self) -> str:
         """
 
         Plain 12-character hex string, no separators.
@@ -36,7 +37,7 @@ class MAC:
         return f"{self.value:012x}"
 
     @cached_property
-    def components(self):
+    def components(self) -> list[str]:
         """
 
         Return list of six 2-digit hex strings.
@@ -46,7 +47,7 @@ class MAC:
         return [h[i:i + 2] for i in range(0, 12, 2)]
 
     @cached_property
-    def hex_colon(self):
+    def hex_colon(self) -> str:
         """
 
         Colon-separated hex string (default standard).

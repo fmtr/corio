@@ -1,8 +1,9 @@
-from contextlib import contextmanager, ExitStack
+from collections.abc import Iterator
+from contextlib import contextmanager, ExitStack, AbstractContextManager as ContextManager
 
 
 @contextmanager
-def null():
+def null() -> Iterator[None]:
     """
 
     Null context manager.
@@ -12,7 +13,7 @@ def null():
 
 
 @contextmanager
-def contexts(*contexts):
+def contexts(*contexts: ContextManager) -> Iterator[list]:
     """
 
     Tee context managers.

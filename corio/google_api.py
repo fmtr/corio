@@ -21,9 +21,11 @@ class Authenticator:
     SERVICE: str | None = None
     VERSION: str | None = None
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path) -> None:
         """
+
         Initialize the authenticator and perform initial bootstrap.
+
         """
         self.path = path
         self.boostrap()

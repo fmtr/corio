@@ -7,8 +7,13 @@ PASSWORD = 'password'
 
 
 class Netrc(Netrc):
+    """
 
-    def __init__(self, file=None):
+    Netrc file that creates the default file if it does not exist.
+
+    """
+
+    def __init__(self, file: str | None = None) -> None:
         if not file:
             from pathlib import Path
 
@@ -18,5 +23,10 @@ class Netrc(Netrc):
         super().__init__(file=file)
 
 @lru_cache
-def get():
+def get() -> Netrc:
+    """
+
+    Get a cached Netrc instance.
+
+    """
     return Netrc()

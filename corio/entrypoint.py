@@ -1,11 +1,24 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from pydantic_settings import CliSubCommand
 
 from corio import dm
 from corio import sets
 from corio.path import PackagePaths, Path
 
+if TYPE_CHECKING:
+    from corio.infra.project import Project
 
-def project_for_path(path, *, name=None, pinned=None, pre=False):
+
+def project_for_path(
+        path: str | Path,
+        *,
+        name: str | None = None,
+        pinned: str | None = None,
+        pre: bool = False,
+) -> Project:
     from corio.infra.project import Project
 
     path = Path(path)
@@ -18,7 +31,13 @@ def project_for_path(path, *, name=None, pinned=None, pre=False):
 
 
 class DocServe(dm.Base):
-    def run(self):
+    """
+
+    Serve the project documentation locally.
+
+    """
+
+    def run(self) -> int:
         from corio.infra.releaser import ReleaseDocumentation
 
         path_repo = Path.cwd()
@@ -37,7 +56,13 @@ class Docs(sets.SubCommand):
 
 
 class Pyproject(dm.Base):
-    def run(self):
+    """
+
+    Apply release version increments to pyproject files.
+
+    """
+
+    def run(self) -> int:
         from corio.infra.incrementor_pyproject import IncrementorPyproject
         from corio.infra.project import Project
         from corio.path import PackagePaths, Path
@@ -50,14 +75,26 @@ class Pyproject(dm.Base):
 
 
 class EpTest(dm.Base):
-    def run(self):
+    """
+
+    Smoke-test entrypoint wiring.
+
+    """
+
+    def run(self) -> None:
         print("Ran test entrypoint.")
 
 
 class Test(dm.Base):
+    """
+
+    Run a project's tox test environments.
+
+    """
+
     name: str = Path.cwd().name
 
-    def run(self):
+    def run(self) -> int:
         from corio.infra.project import Project
 
         project = Project(self.name)
@@ -66,33 +103,57 @@ class Test(dm.Base):
 
 
 class ShellDebug(dm.Base):
-    def run(self):
+    """
+
+    Open a debug shell for a failed shell command.
+
+    """
+
+    def run(self) -> None:
         from corio import debug
 
         return debug.debug_shell()
 
 
 class CacheHfh(dm.Base):
-    def run(self):
+    """
+
+    Cache configured Hugging Face repositories.
+
+    """
+
+    def run(self) -> None:
         import corio
 
         return corio.hfh.main()
 
 
 class InfraApi(dm.Base):
-    def run(self):
+    """
+
+    Launch the infrastructure metadata API.
+
+    """
+
+    def run(self) -> None:
         from corio.infra.api import Api
 
         return Api.launch_async()
 
 
 class Release(dm.Base):
+    """
+
+    Run the release workflow for a project.
+
+    """
+
     name: str
     pinned: str | None = None
     pre: bool | None = None
     release: bool = True
 
-    def run(self):
+    def run(self) -> None:
         path = PackagePaths.dev_repo / self.name
         project = project_for_path(
             path,
@@ -109,14 +170,26 @@ class Infra(sets.SubCommand):
 
 
 class InstallYamlscript(dm.Base):
-    def run(self):
+    """
+
+    Install the yamlscript runner.
+
+    """
+
+    def run(self) -> None:
         from corio import yml
 
         return yml.install()
 
 
 class RemoteDebugTest(dm.Base):
-    def run(self):
+    """
+
+    Test the remote debugger connection.
+
+    """
+
+    def run(self) -> None:
         from corio import debug
 
         return debug.trace(is_debug=True)
@@ -134,7 +207,7 @@ class Cli(sets.Base, cli_parse_args=True):
     remote_debug_test: CliSubCommand[RemoteDebugTest]
 
 
-def main():
+def main() -> None:
     Cli.launch_cli()
 
 

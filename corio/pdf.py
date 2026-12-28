@@ -12,7 +12,7 @@ class BoundingBox(dm.Base):
     bottom: float
 
     @property
-    def order(self):
+    def order(self) -> tuple[tuple[float, float], tuple[float, float]]:
         """
 
         Approximate natural reading order

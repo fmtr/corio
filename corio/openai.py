@@ -7,7 +7,7 @@ OPENAI_TOKEN_KEY = 'FMTR_OPENAI_API_KEY'
 
 
 @lru_cache
-def get_client():
+def get_client() -> OpenAI:
     """
 
     Get an OpenAI client instance
@@ -18,7 +18,7 @@ def get_client():
     return client
 
 
-def get_text(prompt, model='gpt-4o'):
+def get_text(prompt: str, model: str = 'gpt-4o') -> str:
     """
 
     Very simple prompt-to-output

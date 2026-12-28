@@ -7,13 +7,15 @@ import contextlib
 import math
 import multiprocessing
 import random
+from collections.abc import Iterator
 from functools import lru_cache
 from os import getpid
+from typing import Any
 from random import choices, seed
 
 
 @contextlib.contextmanager
-def temporary_seed(seed=0):
+def temporary_seed(seed: int = 0) -> Iterator[None]:
     """
 
     Temporarily set random seed and revert
@@ -27,7 +29,7 @@ def temporary_seed(seed=0):
         random.setstate(state)
 
 
-def choices_w(*data, k=1):
+def choices_w(*data: tuple[Any, float], k: int = 1) -> list:
     """
 
     Allow choices and weights to be set in a more intuitive manner.
@@ -37,7 +39,7 @@ def choices_w(*data, k=1):
     return choices(population, weights, k=k)
 
 
-def choice_w(*data):
+def choice_w(*data: tuple[Any, float]):
     """
 
     Singleton version of choices_w.
@@ -47,7 +49,7 @@ def choice_w(*data):
 
 
 @lru_cache
-def set_seed_mp_pid():
+def set_seed_mp_pid() -> None:
     """
 
     Set the random seed to be the process ID, to ensure subprocesses don't create identical randoms

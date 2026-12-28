@@ -12,6 +12,11 @@ from corio.systemd.job import Action, Job
 
 
 class State(StrEnum):
+    """
+
+    Active states of a systemd unit.
+
+    """
     ACTIVE = auto()
     RELOADING = auto()
     INACTIVE = auto()
@@ -24,11 +29,21 @@ class State(StrEnum):
 
 @dataclass(frozen=True)
 class Service:
+    """
+
+    Handle for controlling and observing a systemd service unit.
+
+    """
     name: str
     timeout: float = 300
 
     @property
     def state(self) -> State:
+        """
+
+        Return the unit's current active state
+
+        """
         with closing(sd_bus_open_system()) as bus:
             path = BlockingSystemd(bus).load_unit(self.name)
             request = bus.new_property_get_message(
@@ -39,29 +54,69 @@ class Service:
 
     @property
     def active(self) -> bool:
+        """
+
+        Return whether the unit is active
+
+        """
         return self.state is State.ACTIVE
 
     @property
     def failed(self) -> bool:
+        """
+
+        Return whether the unit is in a failed state
+
+        """
         return self.state is State.FAILED
 
-    async def _run(self, action: Action):
+    async def _run(self, action: Action) -> None:
+        """
+
+        Run a unit action through a systemd job with the unit timeout
+
+        """
         async with asyncio.timeout(self.timeout):
             await Job(self.name, action).run()
 
-    async def start(self):
+    async def start(self) -> None:
+        """
+
+        Start the unit
+
+        """
         await self._run(Action.START)
 
-    async def stop(self):
+    async def stop(self) -> None:
+        """
+
+        Stop the unit
+
+        """
         await self._run(Action.STOP)
 
-    async def restart(self):
+    async def restart(self) -> None:
+        """
+
+        Restart the unit
+
+        """
         await self._run(Action.RESTART)
 
-    async def reload(self):
+    async def reload(self) -> None:
+        """
+
+        Reload the unit
+
+        """
         await self._run(Action.RELOAD)
 
-    async def wait(self, state: State):
+    async def wait(self, state: State) -> None:
+        """
+
+        Wait until the unit reaches the given state
+
+        """
         async with asyncio.timeout(self.timeout):
             with closing(sd_bus_open_system()) as bus:
                 path = await Systemd(bus).load_unit(self.name)
@@ -69,17 +124,37 @@ class Service:
                 while await unit.active_state != state:
                     await asyncio.sleep(0.25)
 
-    async def wait_active(self):
+    async def wait_active(self) -> None:
+        """
+
+        Wait until the unit is active
+
+        """
         await self.wait(State.ACTIVE)
 
-    async def wait_inactive(self):
+    async def wait_inactive(self) -> None:
+        """
+
+        Wait until the unit is inactive
+
+        """
         await self.wait(State.INACTIVE)
 
 
 class Services:
+    """
+
+    Factory that resolves names to service handles.
+
+    """
     SUFFIX = '.service'
 
     def __call__(self, name: str, timeout: float = Service.timeout) -> Service:
+        """
+
+        Return a service handle, appending the unit suffix when missing
+
+        """
         if not name.endswith(self.SUFFIX):
             name += self.SUFFIX
         return Service(name, timeout)

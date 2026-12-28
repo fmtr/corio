@@ -6,7 +6,7 @@ from corio.logs import logger
 from corio.strings import ELLIPSIS
 
 
-def apply_addon_env():
+def apply_addon_env() -> None:
     """
 
     If we're inside an addon container, we need to source its environment file and convert its options.json to environment variables.

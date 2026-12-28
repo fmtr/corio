@@ -1,7 +1,7 @@
 import pandas as pd
 
 
-def get_peloton(data, factor: float) -> pd.Series:
+def get_peloton(data: pd.Series, factor: float) -> pd.Series:
     """
 
     Get peloton of results

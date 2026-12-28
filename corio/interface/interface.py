@@ -1,5 +1,6 @@
 import os
-from typing import Generic, Type, TypeVar
+from collections.abc import Callable
+from typing import Any, Generic, Type, TypeVar
 
 import flet as ft
 
@@ -17,7 +18,7 @@ class update(function.MethodDecorator):
 
     """
 
-    def stop(self, instance, *args, **kwargs):
+    def stop(self, instance, *args, **kwargs) -> None:
         instance.page.update()
 
 
@@ -28,7 +29,7 @@ class progress(update):
 
     """
 
-    def start(self, instance, *args, **kwargs):
+    def start(self, instance, *args, **kwargs) -> None:
         """
 
         Make progress visible and update.
@@ -37,7 +38,7 @@ class progress(update):
         instance.progress.visible = True
         instance.page.update()
 
-    def stop(self, instance, *args, **kwargs):
+    def stop(self, instance, *args, **kwargs) -> None:
         """
 
          Make progress not visible and update.
@@ -51,6 +52,11 @@ T = TypeVar('T', bound=Context)
 
 
 class ManifestIcon(dm.Base):
+    """
+
+    PWA manifest icon entry.
+
+    """
     src: str
     sizes: str
     type: str = 'image/png'
@@ -58,6 +64,11 @@ class ManifestIcon(dm.Base):
 
 
 class Metadata(dm.Base):
+    """
+
+    PWA manifest metadata for an interface.
+
+    """
     name: str
     short_name: str | None = None
     start_url: str = '.'
@@ -125,7 +136,7 @@ class Base(Generic[T], ft.Column):
         )
 
     @classmethod
-    async def new(cls, page: ft.Page):
+    async def new(cls, page: ft.Page) -> Base[T]:
         """
 
         Interface entry point/async constructor. Set relevant callbacks, and add instantiated self to page views.
@@ -151,7 +162,7 @@ class Base(Generic[T], ft.Column):
         return self
 
     @classmethod
-    def route(cls, event: ft.RouteChangeEvent):
+    def route(cls, event: ft.RouteChangeEvent) -> None:
         """
 
         Overridable router.
@@ -160,7 +171,7 @@ class Base(Generic[T], ft.Column):
         logger.debug(f'Route change: {event=}')
 
     @classmethod
-    def pop(cls, event: ft.ViewPopEvent):
+    def pop(cls, event: ft.ViewPopEvent) -> None:
         """
 
         Overridable view pop.
@@ -169,7 +180,7 @@ class Base(Generic[T], ft.Column):
         logger.debug(f'View popped: {event.route=} {len(event.page.views)=} {event.view=}')
 
     @classmethod
-    def on_connect(cls, event: ft.ControlEvent):
+    def on_connect(cls, event: ft.ControlEvent) -> None:
         """
 
         Log connections
@@ -179,7 +190,7 @@ class Base(Generic[T], ft.Column):
         logger.warning(f'Connect: {page.client_user_agent=} {page.platform.name=}')
 
     @classmethod
-    def on_disconnect(cls, event: ft.ControlEvent):
+    def on_disconnect(cls, event: ft.ControlEvent) -> None:
         """
 
         Log disconnections
@@ -190,7 +201,7 @@ class Base(Generic[T], ft.Column):
 
 
     @classmethod
-    def get_theme(cls):
+    def get_theme(cls) -> ft.Theme:
         """
 
         Overridable theme definition
@@ -223,7 +234,7 @@ class Base(Generic[T], ft.Column):
         logger.info(f'Launching {cls.metadata.name} at {url}')
 
     @classmethod
-    async def serve(cls, main=None):
+    async def serve(cls, main: Callable | None = None) -> Any:
         """
 
         Start the web interface inside an existing event loop and return its server handle.
@@ -259,7 +270,7 @@ class Base(Generic[T], ft.Column):
         return WebServerHandle(page_url=url, server=server, serve_task=serve_task)
 
     @classmethod
-    def launch(cls):
+    def launch(cls) -> None:
         """
 
         Launch via async constructor method
@@ -293,6 +304,11 @@ class Test(Base[Context]):
     """
     TypeContext: Type[Context] = Context
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """
+
+        Show the interface name as a text control
+
+        """
         controls = [ft.Text(self.metadata.name)]
         super().__init__(controls=controls)

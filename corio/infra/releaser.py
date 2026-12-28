@@ -8,6 +8,7 @@ import time
 import twine.settings
 from functools import cached_property
 from itertools import chain
+from typing import Any
 from mkdocs.__main__ import cli
 from twine.commands.upload import upload as twine_upload
 
@@ -17,6 +18,7 @@ gh_deploy = cli.commands["gh-deploy"].callback
 serve = cli.commands["serve"].callback
 
 from corio import env as env
+from corio import version
 from corio import https as https
 from corio.constants import Constants
 from corio.infra.project import ProjectBase
@@ -27,15 +29,28 @@ from corio.shell import arg, ex, val
 
 
 class ReleaseTestsFailed(RuntimeError):
-    """The project test suite failed during a release."""
+    """
 
-    def __init__(self, code: int, output: str):
+    The project test suite failed during a release.
+
+    """
+
+    def __init__(self, code: int, output: str) -> None:
+        """
+
+        Store the failing exit code and captured output
+
+        """
         self.code = code
         self.output = output
         super().__init__(f"Tests failed with exit code {code}.\n{output}")
 
 class InvalidVersion(RuntimeError):
-    pass
+    """
+
+    The project version is not a valid release version.
+
+    """
 
 
 class Releaser(Inherit[ProjectBase]):
@@ -67,11 +82,21 @@ class Releaser(Inherit[ProjectBase]):
     )
 
     @property
-    def corio_version(self):
+    def corio_version(self) -> str:
+        """
+
+        Return the running corio version
+
+        """
         return corio.get_version()
 
     @logger.instrument("Releasing {self.paths.name} using corio v{self.corio_version}...")
-    def run(self, release: bool = True):
+    def run(self, release: bool = True) -> None:
+        """
+
+        Execute the full release workflow, optionally publishing
+
+        """
 
         from corio.infra.stack import Production
 
@@ -95,7 +120,12 @@ class Releaser(Inherit[ProjectBase]):
             self.cleanup()
 
     @logger.instrument("Cleaning workspace after release...")
-    def cleanup(self):
+    def cleanup(self) -> None:
+        """
+
+        Remove release artifacts and caches from the workspace
+
+        """
         patterns = (
             glob.iglob(
                 pattern.format(repo=self.paths.repo, package=self.paths.path),
@@ -113,26 +143,46 @@ class Releaser(Inherit[ProjectBase]):
             path.unlink()
 
     @property
-    def message(self):
+    def message(self) -> str:
+        """
+
+        Return the release commit message
+
+        """
         return f"Release version {self.version}"
 
     @cached_property
-    def main_ref(self):
+    def main_ref(self) -> vcs.Reference:
+        """
+
+        Return the main branch reference
+
+        """
         return self.repo.lookup_reference("refs/heads/main")
 
     @cached_property
-    def parent_commit(self):
+    def parent_commit(self) -> vcs.Commit:
+        """
+
+        Return the commit at the tip of main
+
+        """
         return self.main_ref.peel(vcs.Commit)
 
     @cached_property
-    def index(self):
+    def index(self) -> vcs.Index:
+        """
+
+        Return an index seeded from main's HEAD tree
+
+        """
         index = self.repo.index
         # Make sure we're building on main's HEAD (not whatever HEAD currently is).
         index.read_tree(self.parent_commit.tree)
         return index
 
     @logger.instrument("Applying version incrementors {self.repo.origin.url}...")
-    def increment(self):
+    def increment(self) -> None:
         """
 
         Apply incrementors, then stage their outputs if all succeed.
@@ -173,7 +223,12 @@ class Releaser(Inherit[ProjectBase]):
                 logger.error(f"Failed to roll back {incrementor.cls.__name__}: {exception}")
 
     @logger.instrument("Committing release changes {self.repo.origin.url}...")
-    def commit(self):
+    def commit(self) -> str:
+        """
+
+        Commit staged release changes on main, tag them, and advance release
+
+        """
         repo = self.repo
         tree = self.index.write_tree(repo)
 
@@ -213,11 +268,21 @@ class Releaser(Inherit[ProjectBase]):
         return commit_id
 
     @cached_property
-    def path(self):
+    def path(self) -> Path:
+        """
+
+        Return the temporary distribution directory
+
+        """
         return Path.temp() / f"{self.name}-dist"
 
     @cached_property
-    def token(self):
+    def token(self) -> str:
+        """
+
+        Return the GitHub API token
+
+        """
         return env.get(Constants.GITHUB_TOKEN_KEY)
 
     @property
@@ -231,7 +296,12 @@ class Releaser(Inherit[ProjectBase]):
         return {}
 
     @cached_property
-    def incrementors(self):
+    def incrementors(self) -> ilist[Incrementor]:
+        """
+
+        Return the version incrementors applied during a release
+
+        """
         from corio.infra.incrementor_pyproject import IncrementorPyproject
 
         return ilist[Incrementor](
@@ -245,11 +315,21 @@ class Releaser(Inherit[ProjectBase]):
         )
 
     @cached_property
-    def packagers(self):
+    def packagers(self) -> list[Packager]:
+        """
+
+        Return the package builders
+
+        """
         return [PackageWheel(self), PackageSourceDistribution(self)]
 
     @cached_property
-    def releases(self):
+    def releases(self) -> list[Release]:
+        """
+
+        Return the release targets, adding PyPI when configured
+
+        """
         releases = [
             ReleaseGithub(self),
             ReleasePackageIndexPrivate(self),
@@ -264,15 +344,30 @@ class Releaser(Inherit[ProjectBase]):
         return releases
 
     @cached_property
-    def tester(self):
+    def tester(self) -> Tester:
+        """
+
+        Return the project tester
+
+        """
         return Tester(self)
 
-    def release(self):
+    def release(self) -> None:
+        """
+
+        Run every release target
+
+        """
         for release in self.releases:
             release.release()
 
 
-    def package(self):
+    def package(self) -> None:
+        """
+
+        Build all packages into a fresh distribution directory
+
+        """
         if not self.packagers:
             return
 
@@ -287,9 +382,19 @@ class Releaser(Inherit[ProjectBase]):
 
 
 class Incrementor(Inherit[Releaser]):
+    """
+
+    Applies and rolls back one versioned file change during a release.
+
+    """
 
     @property
-    def cls(self):
+    def cls(self) -> type[Incrementor]:
+        """
+
+        Return the concrete incrementor class
+
+        """
         return self.__class__
 
     def apply(self) -> Path | list[Path] | None:
@@ -300,22 +405,48 @@ class Incrementor(Inherit[Releaser]):
 
 
 class IncrementorVersion(Incrementor):
+    """
+
+    Increments the project version in runtime metadata.
+
+    """
+
     @cached_property
-    def old(self):
+    def old(self) -> version.Version:
+        """
+
+        Return the version currently declared in metadata
+
+        """
         return self.paths.metadata.version_obj
 
     @cached_property
-    def has_old_tag(self):
+    def has_old_tag(self) -> bool:
+        """
+
+        Return whether the current version already has a git tag
+
+        """
         return self.old.tag in self.repo.tags.all
 
     @cached_property
-    def pinned_tag(self):
+    def pinned_tag(self) -> str | None:
+        """
+
+        Return the tag for the pinned version, if pinned
+
+        """
         if not self.versions.pinned:
             return None
         return self.versions.next.tag
 
     @cached_property
-    def pinned(self):
+    def pinned(self) -> version.Version | None:
+        """
+
+        Return the pinned next version, failing if its tag already exists
+
+        """
         if not self.versions.pinned:
             return None
 
@@ -327,7 +458,12 @@ class IncrementorVersion(Incrementor):
         return new
 
     @cached_property
-    def new(self):
+    def new(self) -> version.Version:
+        """
+
+        Return the version to release, reusing the old version if its tag is missing
+
+        """
         new = self.pinned
         if new:
             return new
@@ -360,14 +496,24 @@ class IncrementorVersion(Incrementor):
 
 
 class IncrementorHomeAssistantAddon(Incrementor):
+    """
+
+    Increments the Home Assistant add-on config version.
+
+    """
     DESC = 'Home Assistant Add-On config file'
 
     @cached_property
-    def path(self):
+    def path(self) -> Path:
+        """
+
+        Return the add-on config path
+
+        """
         return self.paths.ha_addon_config
 
     @logger.instrument('Incrementing {self.DESC} version "{self.path}"...')
-    def apply(self) -> Path | list[Path]:
+    def apply(self) -> Path | list[Path] | None:
 
         if not self.path.exists():
             logger.info(f"{self.DESC} not found: {self.path}. Skipping.")
@@ -384,13 +530,28 @@ class IncrementorHomeAssistantAddon(Incrementor):
 
 
 class IncrementorChangelogSymlink(Incrementor):
+    """
+
+    Points the changelog symlink at the versioned changelog file.
+
+    """
 
     @property
-    def src(self):
+    def src(self) -> Path:
+        """
+
+        Return the changelog symlink path
+
+        """
         raise NotImplementedError
 
     @property
-    def dest(self):
+    def dest(self) -> Path:
+        """
+
+        Return the versioned changelog target
+
+        """
         return self.paths.docs_changelog.with_stem(f'{self.version}')
 
     def apply(self) -> Path | list[Path] | None:
@@ -407,10 +568,20 @@ class IncrementorChangelogSymlink(Incrementor):
 
 
 class IncrementorChangelog(IncrementorChangelogSymlink):
+    """
+
+    Renames the changelog to its release version and relinks it.
+
+    """
     DESC = 'Changelog'
 
     @property
-    def src(self):
+    def src(self) -> Path:
+        """
+
+        Return the changelog symlink path
+
+        """
         return self.paths.changelog
 
 
@@ -440,7 +611,12 @@ class Packager(Inherit[Releaser]):
     """
     TYPE = None
 
-    def package(self):
+    def package(self) -> None:
+        """
+
+        Build this distribution type and clean up build artifacts
+
+        """
         builder = build.ProjectBuilder(str(self.paths.repo))
         with logger.span(f'Building {self.TYPE} distribution...'):
             path = builder.build(self.TYPE, str(self.path))
@@ -451,7 +627,12 @@ class Packager(Inherit[Releaser]):
 
         self.cleanup()
 
-    def cleanup(self):
+    def cleanup(self) -> None:
+        """
+
+        Remove build artifacts left in the repository
+
+        """
 
         patterns = '*.egg-info', 'dist', 'build'
 
@@ -486,7 +667,7 @@ class Release(Inherit[Releaser]):
     Base class for release operations.
     
     """
-    def release(self):
+    def release(self) -> None:
         raise NotImplementedError
 
 
@@ -498,26 +679,41 @@ class ReleaseGithub(Release):
     """
 
     @cached_property
-    def previous_version(self):
+    def previous_version(self) -> version.Version | None:
+        """
+
+        Return the most recent released tag before this version
+
+        """
         return self.repo.get_most_recent_release_tag(
             include_pre=self.versions.pre_current,
             before=self.version,
         )
 
     @property
-    def previous_tag(self):
+    def previous_tag(self) -> str | None:
+        """
+
+        Return the previous release as a tag
+
+        """
         if not self.previous_version:
             return None
         return self.previous_version.tag
 
     @property
-    def url(self):
+    def url(self) -> str | None:
+        """
+
+        Return the GitHub compare URL between the previous and current tags
+
+        """
         if not self.previous_tag:
             return None
         return f"{self.repo_url}/compare/{self.previous_tag}...{self.tag}"
 
     @property
-    def body(self):
+    def body(self) -> str:
         """
 
         Return the changelog or a marker for a first release without one.
@@ -534,7 +730,12 @@ class ReleaseGithub(Release):
             return "[No Previous Version]"
         return f'**Full Changelog**: [{self.previous_tag} {Constants.ARROW_RIGHT} {self.tag}]({self.url})'
 
-    def release(self):
+    def release(self) -> None:
+        """
+
+        Create the GitHub release and upload its assets
+
+        """
         data = self.create_release()
         logger.info(f"Release created: {data['html_url']} Changes: {self.url}")
         self.upload_assets(data)
@@ -595,11 +796,21 @@ class ReleasePackageIndex(Release):
     NAME = None
 
     @cached_property
-    def token(self):
+    def token(self) -> str:
+        """
+
+        Return the package index token
+
+        """
         return env.get(self.TOKEN_KEY)
 
     @cached_property
-    def settings(self):
+    def settings(self) -> twine.settings.Settings:
+        """
+
+        Return the twine upload settings
+
+        """
         return twine.settings.Settings(
             repository_name=self.NAME,
             repository_url=self.URL,
@@ -609,10 +820,20 @@ class ReleasePackageIndex(Release):
             verbose=True
         )
 
-    def warn(self):
+    def warn(self) -> None:
+        """
+
+        Emit any pre-upload warning; overridden by subclasses
+
+        """
         pass
 
-    def release(self):
+    def release(self) -> None:
+        """
+
+        Upload the built packages to the index
+
+        """
         with logger.span(f'Uploading package to PyPI index ({self.URL}) as {self.USERNAME}...'):
             self.warn()
             twine_upload(self.settings, [f'{self.path}/*'])
@@ -640,14 +861,29 @@ class ReleasePackageIndexPublic(ReleasePackageIndex):
     USERNAME = '__token__'
     NAME = "pypi"
 
-    def warn(self):
+    def warn(self) -> None:
+        """
+
+        Warn that a public index upload is in progress
+
+        """
         logger.error(f'Project "{self.paths.name}" is being pushed to a PUBLIC Package Index!')
 
 
 class ReleaseDocumentation(Release):
+    """
+
+    Builds and deploys the project documentation site.
+
+    """
 
     @property
-    def data(self):
+    def data(self) -> dict[str, Any]:
+        """
+
+        Return the generated mkdocs configuration
+
+        """
         import io
 
         from material.extensions.emoji import twemoji, to_svg
@@ -703,10 +939,20 @@ class ReleaseDocumentation(Release):
         ) | self.paths.metadata.docs
 
     @property
-    def message(self):
+    def message(self) -> str:
+        """
+
+        Return the documentation deploy commit message
+
+        """
         return f"Release documentation version {self.version}"
 
-    def deploy(self):
+    def deploy(self) -> Any:
+        """
+
+        Deploy the documentation site to the docs branch
+
+        """
         result = gh_deploy(
             clean=True,
             message=self.message,
@@ -720,7 +966,12 @@ class ReleaseDocumentation(Release):
         )
         return result
 
-    def serve(self, host: str = '0.0.0.0', port: int = 8180, livereload: bool = True):
+    def serve(self, host: str = '0.0.0.0', port: int = 8180, livereload: bool = True) -> Any:
+        """
+
+        Serve the documentation locally for development
+
+        """
         dev_addr = f"{host}:{port}"
         data = dict(self.data)
         data.pop("site_dir", None)
@@ -736,7 +987,12 @@ class ReleaseDocumentation(Release):
             config.flush()
             return serve(dev_addr=dev_addr, livereload=livereload, config_file=config.name, config_file_path='')
 
-    def release(self):
+    def release(self) -> None:
+        """
+
+        Deploy documentation if the project has any
+
+        """
         if not self.paths.docs.exists():
             logger.info(f"No documentation found at {self.paths.docs}. Skipping...")
             return
@@ -746,6 +1002,11 @@ class ReleaseDocumentation(Release):
 
 
 class Tester(Incrementor):
+    """
+
+    Runs the project tox test suite as part of a release.
+
+    """
     TEST_FILENAME_PREFIX = "test_"
     TEST_FILENAME_SUFFIX = ".py"
     RESOLUTION_RETRY_TIMEOUT = 600
@@ -753,10 +1014,20 @@ class Tester(Incrementor):
     RETRYABLE_RESOLUTION_MARKER = "No solution found when resolving dependencies"
 
     def apply(self) -> None:
+        """
+
+        Run the test suite; tests never modify release files
+
+        """
         self.run()
 
     @cached_property
     def modules(self) -> list[str]:
+        """
+
+        Return the test modules discovered under the tests directory
+
+        """
         if not self.paths.tests.exists():
             return []
 
@@ -775,10 +1046,20 @@ class Tester(Incrementor):
 
     @cached_property
     def env_list(self) -> list[str]:
+        """
+
+        Return the tox environments declared in pyproject.toml
+
+        """
         data = self.paths.pyproject_repo.read_toml()
         return list(data.get("tool", {}).get("tox", {}).get("env_list", []))
 
     def run_subprocess(self) -> int:
+        """
+
+        Run tox via uvx, logging output and raising on failure
+
+        """
         expression = ex.uvx(
             --arg.with_ + val.tox_uv,
             val.tox,
@@ -805,6 +1086,11 @@ class Tester(Incrementor):
 
     @logger.instrument('Running test suite for "{self.paths.name}"...')
     def run(self) -> bool:
+        """
+
+        Run the test suite, retrying dependency-resolution failures
+
+        """
         if not self.modules:
             logger.warning(f'No tests found under "{self.paths.tests}". Skipping.')
             return True

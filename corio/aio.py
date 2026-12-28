@@ -2,7 +2,7 @@ import asyncio
 import inspect
 
 
-def ensure_loop():
+def ensure_loop() -> asyncio.AbstractEventLoop:
     """
 
     Ensures a loop has been started in the current thread.

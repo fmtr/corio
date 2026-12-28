@@ -34,7 +34,7 @@ class TokenConfig:
     VOCAB_SIZE = 10_000
 
 
-def fix_length(tokenizer: Tokenizer, length: int):
+def fix_length(tokenizer: Tokenizer, length: int) -> Tokenizer:
     """
 
     Fix tokenizer length if input is too long
@@ -48,7 +48,7 @@ def fix_length(tokenizer: Tokenizer, length: int):
     return tokenizer
 
 
-def get_template(cls=True, sep=True, pair=False):
+def get_template(cls: bool = True, sep: bool = True, pair: bool = False) -> list[str]:
     """
 
     Create a tokenizers template
@@ -75,7 +75,7 @@ def get_template(cls=True, sep=True, pair=False):
     return template
 
 
-def add_template(tokenizer: Tokenizer, cls, sep):
+def add_template(tokenizer: Tokenizer, cls: bool, sep: bool) -> Tokenizer:
     """
 
     Add a tokenizers template

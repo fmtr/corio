@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from typing import Callable, List, Optional, TYPE_CHECKING, Union
+from typing import Any, Callable, List, Optional, TYPE_CHECKING, Union
 
-from corio.iterator import enlist
+from corio.iterator import enlist, fdict
 from corio.strings import camel_to_snake, get_docstring
 
 if TYPE_CHECKING:
@@ -19,7 +19,7 @@ class Base:
     NAME: str | None = None
     IS_MCP: bool = False
 
-    def __init__(self, api: ApiBase):
+    def __init__(self, api: ApiBase) -> None:
         """
 
         Bind this endpoint instance to its owning API.
@@ -27,7 +27,7 @@ class Base:
         """
         self.api = api
 
-    async def run(self, *args, **kwargs):
+    async def run(self, *args: Any, **kwargs: Any) -> Any:
         """
 
         Execute the endpoint.
@@ -35,7 +35,7 @@ class Base:
         """
         raise NotImplementedError
 
-    def register(self):
+    def register(self) -> None:
         """
 
         Register this endpoint with its backing API framework.
@@ -53,7 +53,7 @@ class Base:
         return self.NAME or camel_to_snake(self.__class__.__name__)
 
     @property
-    def cls(self):
+    def cls(self) -> fdict:
         """
 
         Endpoint class lookup for this API's registered endpoints.
@@ -118,7 +118,7 @@ class API(Base):
         """
         return self.OPERATION_ID or self.name
 
-    def register(self):
+    def register(self) -> None:
         """
 
         Register this endpoint as an HTTP route.
@@ -163,7 +163,7 @@ class MCP(Base):
         """
         raise NotImplementedError
 
-    def register(self):
+    def register(self) -> None:
         """
 
         Register this endpoint with MCP.
@@ -238,7 +238,7 @@ class Resource(MCP):
         """
         return self.api.mcp.resource(uri=self.URI)
 
-    def register(self):
+    def register(self) -> None:
         """
 
         Register this endpoint as an MCP resource.

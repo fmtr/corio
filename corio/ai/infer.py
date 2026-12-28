@@ -1,10 +1,13 @@
+from __future__ import annotations
+
 import torch
+from collections.abc import Callable, Iterator
 from datetime import datetime
 from peft import PeftConfig, PeftModel
 from pydantic import Field
 from statistics import mean
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from typing import List
+from transformers import AutoModelForCausalLM, AutoTokenizer, BatchEncoding
+from typing import Any, List
 
 from corio import logger, dm
 from corio.hfh import get_hf_cache_path
@@ -20,7 +23,13 @@ class DynamicBatcher:
 
     """
 
-    def __init__(self, prompts, threshold_stable_reset=None, factor_reduction=None, size_max=100):
+    def __init__(
+        self,
+        prompts: List[str],
+        threshold_stable_reset: int | None = None,
+        factor_reduction: float | None = None,
+        size_max: int | None = 100,
+    ):
 
         self.prompts = prompts
         self.size_total = len(self)
@@ -32,7 +41,7 @@ class DynamicBatcher:
 
         self.reset()
 
-    def reset(self):
+    def reset(self) -> None:
         """
 
         Reset inferred, stable batch size. Useful if outlier outputs force the batch size below what's optimal
@@ -41,7 +50,7 @@ class DynamicBatcher:
         self.size = min([len(self), self.size_max])
         self.count_stable = 0
 
-    def batch_complete(self):
+    def batch_complete(self) -> None:
         """
 
         When a batch completes, remove it. If the number of stable batches reaches the threshold, trigger reset.
@@ -71,7 +80,7 @@ class DynamicBatcher:
             logger.info(msg)
             self.reset()
 
-    def __len__(self):
+    def __len__(self) -> int:
         """
 
         Length is number of remaining prompts
@@ -79,7 +88,7 @@ class DynamicBatcher:
         """
         return len(self.prompts)
 
-    def get(self):
+    def get(self) -> List[str]:
         """
 
         Fetch a batch of current size
@@ -88,7 +97,7 @@ class DynamicBatcher:
         logger.info(f"Processing batch of {self.size} prompts...")
         return self.prompts[:self.size]
 
-    def reduce(self):
+    def reduce(self) -> None:
         """
 
         If OOM occurs, reduce batch size by specified factor, or by at least 1.
@@ -114,7 +123,7 @@ class DynamicBatcher:
             else:
                 raise ValueError('Size of first batch reached 0. Prompt(s) are likely extremely long.')
 
-    def calculate_eta(self):
+    def calculate_eta(self) -> datetime | str:
         """
 
         Calculate bulk-job ETA.
@@ -156,7 +165,7 @@ class BulkInferenceManager:
 
     TOOLS = None
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
 
         Load a base model plus optional adapter in the specified precision, then deactivate until first use.
@@ -185,7 +194,7 @@ class BulkInferenceManager:
 
         self.deactivate()
 
-    def activate(self):
+    def activate(self) -> None:
         """
 
         Move the model to the specified active device.
@@ -195,7 +204,7 @@ class BulkInferenceManager:
             logger.info(f'Activating model {self.REPO_ID_ADAPTER or self.REPO_ID} to device {self.DEVICE_ACTIVE}')
             self.model = self.model.to(self.DEVICE_ACTIVE)
 
-    def deactivate(self):
+    def deactivate(self) -> None:
         """
 
         Move the model to the specified active inactive.
@@ -205,7 +214,7 @@ class BulkInferenceManager:
             logger.info(f'Deactivating model {self.REPO_ID_ADAPTER or self.REPO_ID} to device {self.DEVICE_INACTIVE}')
             self.model = self.model.to(self.DEVICE_INACTIVE)
 
-    def encode(self, prompts: List[str]):
+    def encode(self, prompts: List[str]) -> BatchEncoding:
         """
 
         Encode/tokenize a list of text prompts to a batch of tokens, including appropriate templates, etc.
@@ -225,7 +234,7 @@ class BulkInferenceManager:
 
         return ids_input
 
-    def generate(self, prompts, **params):
+    def generate(self, prompts: List[str], **params: Any) -> Iterator[torch.Tensor]:
         """
 
         Generate outputs for all batches, using dynamic batching, backoff in case off OOM errors, etc.
@@ -276,7 +285,7 @@ class BulkInferenceManager:
         self.deactivate()
         logger.info(f'Generation complete.')
 
-    def remove_prompt_ids(self, ids_input, ids_output):
+    def remove_prompt_ids(self, ids_input: torch.Tensor, ids_output: torch.Tensor) -> torch.Tensor:
         """
 
         Outputs contain the prompt & the prompt is left-padded, so we can remove it by removing the width of the inputs
@@ -286,7 +295,7 @@ class BulkInferenceManager:
         ids_output = ids_output[:, width:]
         return ids_output
 
-    def decode(self, ids_output):
+    def decode(self, ids_output: torch.Tensor) -> List[str]:
         """
 
         Decode outputs to text
@@ -295,7 +304,7 @@ class BulkInferenceManager:
         texts = self.tokenizer.batch_decode(ids_output, skip_special_tokens=True)
         return texts
 
-    def get_outputs(self, prompts: List[str], **params):
+    def get_outputs(self, prompts: List[str], **params: Any) -> Iterator[str]:
         """
 
         Generate a batch of outputs from a batch of prompts
@@ -313,7 +322,7 @@ class BulkInferenceManager:
 
             yield from texts
 
-    def get_output(self, prompt, **kwargs):
+    def get_output(self, prompt: str, **kwargs: Any) -> str:
         """
 
         Get a singleton output
@@ -339,7 +348,7 @@ class ToolCall(dm.Base):
         description="The function arguments"
     )
 
-    def apply(self, functions):
+    def apply(self, functions: List[Callable]) -> Any:
         """
 
         Apply the specified functions to their arguments
@@ -359,11 +368,16 @@ class ToolsCall(dm.Root):
     """
     root: List[ToolCall]
 
-    def apply(self, functions):
+    def apply(self, functions: List[Callable]) -> List[Any]:
+        """
+
+        Apply the specified functions to each tool call in the collection
+
+        """
         objs = [child.apply(functions) for child in self.root]
         return objs
 
-def tst():
+def tst() -> dict[str, str]:
     """
 
     Test with a large number of small input/outputs. TODO: Unit tests.
@@ -380,7 +394,7 @@ def tst():
     return data
 
 
-def tst_tool():
+def tst_tool() -> None:
     """
 
     Test Tool usage: TODO: Unit tests.

@@ -6,7 +6,7 @@ import uvicorn
 from contextlib import AsyncExitStack, asynccontextmanager
 from fastapi import FastAPI, Request
 from functools import cached_property
-from typing import Callable, List, Self, TYPE_CHECKING
+from typing import Any, AsyncIterator, Callable, List, NoReturn, Self, TYPE_CHECKING
 
 from corio import api
 from corio import env, strings
@@ -57,7 +57,7 @@ class Base(ListenerMixin):
         """
         return []
 
-    def __init__(self, *, title: str | None = None, host: str | None = None, port: int | None = None):
+    def __init__(self, *, title: str | None = None, host: str | None = None, port: int | None = None) -> None:
         """
 
         Build the FastAPI app and register child APIs, endpoints, and MCP mounts.
@@ -99,7 +99,7 @@ class Base(ListenerMixin):
             self.app.router.lifespan_context = self.lifespan_mcp
 
     @cached_property
-    def is_mcp(self):
+    def is_mcp(self) -> bool:
         """
 
         Whether this API exposes any MCP endpoints.
@@ -129,7 +129,7 @@ class Base(ListenerMixin):
         return f'/{self.__class__.__name__.lower()}'
 
 
-    async def handle_exception(self, request: Request, exception: Exception):
+    async def handle_exception(self, request: Request, exception: Exception) -> NoReturn:
         """
 
         Actually raise exceptions (e.g. for debugging) instead of returning a 500.
@@ -197,7 +197,7 @@ class Base(ListenerMixin):
         return uvicorn.Server(self.config)
 
     @classmethod
-    async def launch_async(cls, *args, **kwargs):
+    async def launch_async(cls, *args: Any, **kwargs: Any) -> None:
         """
 
         Initialise and launch.
@@ -209,7 +209,7 @@ class Base(ListenerMixin):
         await self.server.serve()
 
     @classmethod
-    def launch(cls, *args, **kwargs):
+    def launch(cls, *args: Any, **kwargs: Any) -> None:
         """
 
         Convenience method to launch async from a regular context.
@@ -220,7 +220,7 @@ class Base(ListenerMixin):
 
     @staticmethod
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         """
 
         Default app lifespan.
@@ -244,7 +244,7 @@ class Base(ListenerMixin):
         return FastMCP.from_openapi(openapi_spec=self.app.openapi(), client=client, name=self.title)
 
     @cached_property
-    def mcp_http(self):
+    def mcp_http(self) -> Any:
         """
 
         ASGI app exposing the MCP server over HTTP.
@@ -270,7 +270,7 @@ class Base(ListenerMixin):
         return lifespans
 
     @cached_property
-    def lifespan_mcp(self):
+    def lifespan_mcp(self) -> Callable:
         """
 
         Combined lifespan wrapper for FastAPI and mounted MCP apps.
@@ -279,7 +279,7 @@ class Base(ListenerMixin):
         original_lifespan = self.app.router.lifespan_context
 
         @asynccontextmanager
-        async def lifespan(app):
+        async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             """
 
             Enter the FastAPI lifespan and all mounted MCP lifespans.

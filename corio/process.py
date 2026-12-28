@@ -1,5 +1,7 @@
 import time
 from multiprocessing import Queue, Process
+from typing import Any, Self
+
 
 from corio.logs import logger
 
@@ -11,7 +13,7 @@ class ContextProcess:
 
     """
 
-    def __init__(self, func, restart_delay=5, **kwargs):
+    def __init__(self, func: Callable, restart_delay: float = 5, **kwargs: Any) -> None:
         """
 
         Set up queue etc.
@@ -23,7 +25,7 @@ class ContextProcess:
         self.restart_delay = restart_delay
         self.process = None
 
-    def start(self):
+    def start(self) -> None:
         """
 
         Start processes.
@@ -36,7 +38,7 @@ class ContextProcess:
         self.process = Process(target=self.func, kwargs=self.func_args)
         self.process.start()
 
-    def stop(self):
+    def stop(self) -> None:
         """
 
         Stop all processes.
@@ -48,7 +50,7 @@ class ContextProcess:
         self.process.terminate()
         self.process = None
 
-    def restart(self):
+    def restart(self) -> None:
         """
 
         Restart the process.
@@ -58,7 +60,7 @@ class ContextProcess:
         time.sleep(self.restart_delay)
         self.start()
 
-    def __enter__(self):
+    def __enter__(self) -> Self:
         """
 
         Start processes in context manager.
@@ -67,7 +69,7 @@ class ContextProcess:
         self.start()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         """
 
         Stop processes when the context manager exits.

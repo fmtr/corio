@@ -12,7 +12,7 @@ HTTP functions. No subprocess or intermediate file is involved.
 from __future__ import annotations
 
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextlib import redirect_stderr, redirect_stdout
 from importlib import util
 from importlib.metadata import PackageNotFoundError, distribution
@@ -33,7 +33,9 @@ class DecodeConfigError(RuntimeError):
 
     """
 
-    def __init__(self, exit_code: int | str | None, message: str | None = None):
+    def __init__(
+        self, exit_code: int | str | None, message: str | None = None
+    ) -> None:
         self.exit_code = exit_code
         self.message = message
         self.messages: list[str] = []
@@ -91,7 +93,7 @@ class Manager:
 
     """
 
-    def __init__(self, host: str):
+    def __init__(self, host: str) -> None:
         self.host = host
 
     def _log_output(self, lines: list[str]) -> None:
@@ -124,9 +126,13 @@ class Manager:
         """
         return self._call(self._write, config)
 
-    def _call(self, operation, *args):
+    def _call(self, operation: Callable[..., Any], *args: Any) -> Any:
         """
-        Upstream relies on module globals and parseargs relies on sys.argv, so operations are serialized and mutable state is reset for every call.
+
+        Run an upstream operation with its global state isolated.
+
+        Upstream relies on module globals and parseargs relies on sys.argv, so
+        operations are serialized and mutable state is reset for every call.
 
         """
         with _UPSTREAM_LOCK:
@@ -137,7 +143,9 @@ class Manager:
             reported_error_message = None
             upstream_log = decode_config.log
 
-            def tracking_log(status=0, *log_args, **log_kwargs):
+            def tracking_log(
+                status: int = 0, *log_args: Any, **log_kwargs: Any
+            ) -> Any:
                 nonlocal reported_error_message, reported_exit_code
                 if isinstance(status, int) and status != decode_config.ExitCode.OK:
                     reported_exit_code = status
@@ -187,6 +195,11 @@ class Manager:
                 sys.argv = previous_argv
 
     def _read_device(self) -> dict[str, Any]:
+        """
+
+        Download, decode, and convert the raw host configuration.
+
+        """
         encoded = decode_config.pull_http()
         if not encoded:
             raise DecodeConfigError(decode_config.ExitCode.DOWNLOAD_CONFIG_ERROR)
@@ -206,9 +219,19 @@ class Manager:
         return config
 
     def _read(self) -> dict[str, Any]:
+        """
+
+        Return the decoded group mapping of the host configuration.
+
+        """
         return self._read_device()["groupmapping"]
 
     def _write(self, mapping: Mapping[str, Any]) -> bool:
+        """
+
+        Encode a mapping against the current configuration and upload changes.
+
+        """
         current = self._read_device()
         decoded = decode_config.mapping2bin(current, dict(mapping), "<mapping>")
         if decoded is None:

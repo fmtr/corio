@@ -18,7 +18,11 @@ Serializable = Union[SerializableScalar, dict, list]
 
 @dataclass
 class Node:
-    """Select a path and, optionally, parts of its string value."""
+    """
+
+    Select a path and, optionally, parts of its string value.
+
+    """
 
     glob: str | None
     pattern: str | bool | None = None
@@ -56,7 +60,11 @@ class MatchTransformer:
         self.preserve_unmatched = preserve_unmatched
 
     def __call__(self, match: re.Match[str]) -> str:
-        """Transform every capture group while preserving the rest of the match."""
+        """
+
+        Transform every capture group while preserving the rest of the match.
+
+        """
         parts = []
         for portion in strings.get_portions(match):
             if not portion.captured:
@@ -79,7 +87,7 @@ class Encryptor:
     PARENS = "⁂" * 2
     LEFT, RIGHT = PARENS
 
-    def __init__(self, key: str | None = None):
+    def __init__(self, key: str | None = None) -> None:
         """
 
         Initialise with an encryption key.
@@ -298,7 +306,7 @@ class EncryptorValuesSelect(EncryptorValues):
 
     """
 
-    def __init__(self, key: str | None = None, nodes: list[Node] | None = None):
+    def __init__(self, key: str | None = None, nodes: list[Node] | None = None) -> None:
         """
 
         Initialise with the nodes to encrypt.

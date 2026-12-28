@@ -21,14 +21,14 @@ class ParallelConfig:
     SINGLE = 'single-threaded'
 
 
-def get_nullary_wrapper(func: Callable):
+def get_nullary_wrapper(func: Callable) -> Callable:
     """
 
     Dask cannot map a nullary function, as its argument list is empty. Hence this wrapper to force the function to take one dummy argument.
 
     """
 
-    def wrap_nullary(dummy: None, **kwargs):
+    def wrap_nullary(dummy: None, **kwargs: Any) -> Any:
         """
 
         Ignore the dummy argument and run the function.
@@ -75,7 +75,7 @@ def apply(func: Callable, data: Union[List[Any], int], *args, num_workers: int =
     data_kwargs = {key: db.from_sequence(values) for key, values in data_kwargs.items()}
     future = db.map(func, *data_args, *args, **data_kwargs, **kwargs)
 
-    def get_results():
+    def get_results() -> List[Any]:
         """
 
         Function to compute results with the specified configuration.

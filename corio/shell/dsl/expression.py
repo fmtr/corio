@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import shlex
 import subprocess
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable, ClassVar, NoReturn
 
@@ -186,7 +187,12 @@ class Expression(ExpressionBase):
         logger.info(str(self))
         return method(self.name, self.tokens())
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[str]:
+        """
+
+        Run the command and yield its stdout lines as they arrive
+
+        """
         logger.info(str(self))
         process = subprocess.Popen(
             self.tokens(),
@@ -199,7 +205,12 @@ class Expression(ExpressionBase):
                 yield line.rstrip("\n")
         process.wait()
 
-    def __pos__(self):
+    def __pos__(self) -> subprocess.CompletedProcess[str]:
+        """
+
+        Run the command and return the completed process
+
+        """
         return self.run()
 
     def __str__(self) -> str:

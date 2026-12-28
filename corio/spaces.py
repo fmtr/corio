@@ -15,7 +15,12 @@ VARS = [
 ]
 
 
-def run():
+def run() -> None:
+    """
+
+    Seed netrc from environment variables and launch the packaged interface.
+
+    """
     FMTR_LOG_LEVEL = get('FMTR_LOG_LEVEL', default='INFO')
     logging.getLogger().setLevel(FMTR_LOG_LEVEL)
 

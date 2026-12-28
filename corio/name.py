@@ -4,7 +4,12 @@ from typing import Tuple
 
 
 @lru_cache
-def get_left():
+def get_left() -> list[str]:
+    """
+
+    Get the list of left-hand name words.
+
+    """
     return [
         "admiring",
         "adoring",
@@ -158,7 +163,12 @@ def get_left():
 
 
 @lru_cache
-def get_right():
+def get_right() -> list[str]:
+    """
+
+    Get the list of right-hand name words.
+
+    """
     return [
         'agah',
         'angelides',

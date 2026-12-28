@@ -57,7 +57,7 @@ def get_getter(converter: Callable) -> Callable:
 
     """
 
-    def func(name: str, default: Any = EMPTY):
+    def func(name: str, default: Any = EMPTY) -> Any:
         """
 
         Environment getter that converts to the specified type

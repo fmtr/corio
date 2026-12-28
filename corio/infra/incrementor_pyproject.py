@@ -5,7 +5,7 @@ from packaging.requirements import Requirement, InvalidRequirement
 from packaging.utils import canonicalize_name
 
 from corio.constants import Constants
-from corio.infra.releaser import Incrementor
+from corio.infra.releaser import Incrementor, Releaser
 from corio.iterator import dedupe
 from corio.logs import logger
 from corio.path import Path, PackagePaths
@@ -15,13 +15,23 @@ from corio.toml import ensure_table
 
 
 class IncrementorPyproject(Incrementor):
+    """
+
+    Increment the project's pyproject.toml metadata during a release.
+
+    """
     AUTHOR_EMAIL = "innovative.fowler@mask.pro.fmtr.dev"
     ENTRYPOINT_COMMAND_SEP = "-"
     ENTRYPOINT_FUNCTION_SEP = "_"
     ENTRYPOINT_FUNC_NAME = "main"
     DEPENDENCIES_SECTION_PATH = ("tool", "corio", "dependencies")
 
-    def __init__(self, parent):
+    def __init__(self, parent: Releaser) -> None:
+        """
+
+        Initialize the incrementor and track the original file bytes
+
+        """
         super().__init__(parent)
         self._original: bytes | None = None
 
@@ -209,7 +219,12 @@ class IncrementorPyproject(Incrementor):
     def _prerelease_packages(self) -> dict[str, str]:
         return {name: "if-necessary" for name in sorted(self.paths.metadata.editables)}
 
-    def _generate_editables(self, data):
+    def _generate_editables(self, data: dict) -> None:
+        """
+
+        Rewrite editable dependency sources and pre-release pinning in the TOML data
+
+        """
         editables = set(self.paths.metadata.editables)
         sources = data.get("tool", {}).get("uv", {}).get("sources", {})
         obsolete = [
@@ -244,7 +259,12 @@ class IncrementorPyproject(Incrementor):
             settings = ensure_table(data, ("tool", "uv", "config-settings-package", name))
             settings["editable_mode"] = "compat"
 
-    def _enrich_toml(self, data):
+    def _enrich_toml(self, data: dict) -> None:
+        """
+
+        Apply release version, metadata, and dependency tables to the TOML data
+
+        """
         version = str(self.version)
         logger.info(f'Applying release version "{version}" to "{self.path}"...')
 
@@ -344,6 +364,11 @@ class IncrementorPyproject(Incrementor):
         return data
 
 class GeneratorTestEnvs:
+    """
+
+    Generates tox test environments for a project's test modules.
+
+    """
     TEST_FILENAME_PREFIX = "test_"
     TEST_FILENAME_SUFFIX = ".py"
     TOX_REQUIRES = ["tox>=4.22", "tox-uv>=1"]
@@ -351,10 +376,15 @@ class GeneratorTestEnvs:
     def __init__(
         self,
         *,
-        paths,
+        paths: PackagePaths,
         optionals: dict[str, list[str]],
         project_dependencies: list[str],
-    ):
+    ) -> None:
+        """
+
+        Bind the generator to project paths and dependency data
+
+        """
         self.paths = paths
         self.optionals = optionals
         self.project_dependencies = project_dependencies
@@ -390,11 +420,20 @@ class GeneratorTestEnvs:
         return False
 
     @property
-    def deps_test(self):
+    def deps_test(self) -> list[str]:
+        """
+
+        Return the sorted test dependencies
+
+        """
         return sorted(self.optionals['test'])
 
-    def get_deps(self, name):
+    def get_deps(self, name: str) -> list[str]:
+        """
 
+        Return the dependencies for a test module, including test dependencies
+
+        """
         deps = []
         keys = [key for key in self.optionals.keys() if key == name or key.startswith(f"{name}.")]
         for key in keys:
@@ -412,7 +451,12 @@ class GeneratorTestEnvs:
     def get_env_deps(self, deps: list[str]) -> list[str]:
         return deps
 
-    def get_env(self, name, deps, path, *, singleton=False):
+    def get_env(self, name: str, deps: list[str], path: Path, *, singleton: bool = False) -> dict[str, dict]:
+        """
+
+        Build a tox-style test environment definition for one module
+
+        """
         path = path.relative_to(self.paths.repo)
         environment_type = self.environment_type
         if not environment_type:
@@ -446,7 +490,12 @@ class GeneratorTestEnvs:
         return {env_name: env}
 
     @cached_property
-    def env(self):
+    def env(self) -> dict[str, dict]:
+        """
+
+        Return the singleton test environment for the project itself
+
+        """
         name = self.paths.name
         path_tests = self.paths.tests
         return self.get_env(name, self.deps_test, path_tests, singleton=True)
@@ -471,6 +520,12 @@ class GeneratorTestEnvs:
 
 
 class GeneratorTestEnvsDev(GeneratorTestEnvs):
+    """
+
+    Test environments that install the project from local sources.
+
+    """
+
     @property
     def environment_type(self) -> str:
         return "dev"
@@ -504,6 +559,12 @@ class GeneratorTestEnvsDev(GeneratorTestEnvs):
 
 
 class GeneratorTestEnvsProd(GeneratorTestEnvs):
+    """
+
+    Test environments that install the project from package indexes.
+
+    """
+
     @property
     def environment_type(self) -> str:
         return "prod"

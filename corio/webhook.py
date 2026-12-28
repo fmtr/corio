@@ -2,7 +2,7 @@ from corio import env, Constants
 from corio.https import client
 
 
-def notify(title, body, url=None):
+def notify(title: str, body: str, url: str | None = None) -> None:
     """
 
     Send simple debug notification

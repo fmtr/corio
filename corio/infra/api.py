@@ -1,15 +1,24 @@
 from __future__ import annotations
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from corio import api as api
 from corio.infra.releaser import ReleaseDocumentation
 from corio.paths import paths
 
+if TYPE_CHECKING:
+    from corio.infra.project import Project
+    from corio.infra.project_berry import ProjectBerry
+
 ProjectName = Literal[*sorted(path.name for path in paths.dev_repo.iterdir() if path.is_dir())]
 
 
-def project_for_name(name, *, pinned=None, pre=False):
+def project_for_name(name: str, *, pinned: str | None = None, pre: bool = False) -> Project | ProjectBerry:
+    """
+
+    Return the project object for a repository name
+
+    """
     path = paths.dev_repo / name
     if (path / "pyproject.toml").is_file():
         from corio.infra.project import Project
@@ -27,7 +36,7 @@ class Api(api.Base):
     PORT = api.Base.PORT + paths.metadata.port
 
     @property
-    def ENDPOINTS(self):
+    def ENDPOINTS(self) -> list[type]:
         """
 
         Infrastructure endpoint classes.
@@ -48,10 +57,10 @@ class Release(api.endpoint.API):
     async def run(
             self,
             name: ProjectName,
-            pinned: str = None,
+            pinned: str | None = None,
             pre: bool | None = False,
             release: bool = True,
-    ):
+    ) -> None:
         """
 
         Run a project's release workflow.
@@ -70,7 +79,7 @@ class DocumentationRelease(api.endpoint.API):
 
     PATH = "/{name}/release-documentation"
 
-    async def run(self, name: ProjectName):
+    async def run(self, name: ProjectName) -> None:
         """
 
         Release only a project's documentation.
@@ -89,7 +98,7 @@ class PreVersion(api.endpoint.API):
 
     PATH = "/{name}/pre-version"
 
-    async def run(self, name: ProjectName):
+    async def run(self, name: ProjectName) -> str | None:
         """
 
         Return the next pre-release version string, or None if already pre-release.

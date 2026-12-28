@@ -15,7 +15,7 @@ class MultilineDumper(Dumper):
     pass
 
 
-def _represent_string(dumper: Dumper, value: str):
+def _represent_string(dumper: Dumper, value: str) -> Any:
     style = None
     is_multi = "\n" in value
     if is_multi:
@@ -27,7 +27,7 @@ MultilineDumper.add_representer(str, _represent_string)
 
 
 @lru_cache
-def get_interpreter():
+def get_interpreter() -> yamlscript.YAMLScript:
     """
 
     Fetches and returns a cached instance of the YAMLScript interpreter.

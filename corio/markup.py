@@ -3,7 +3,7 @@ from functools import lru_cache
 
 
 @lru_cache
-def get_parser():
+def get_parser() -> html2text.HTML2Text:
     """
     
     Get an HTML2TEXT parser
@@ -14,7 +14,7 @@ def get_parser():
     return parser
 
 
-def to_text(html):
+def to_text(html: str) -> str:
     """
 
     Simple convertion a HTML document to a plain text.

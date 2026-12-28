@@ -1,7 +1,7 @@
 import logging
 import ssl
 from dataclasses import dataclass, field, fields
-from typing import ClassVar, Literal, Self
+from typing import Any, ClassVar, Literal, Self
 
 import aiomqtt
 from logfire import LogfireLoggingHandler
@@ -46,7 +46,7 @@ class Args:
     tls_insecure: bool | None = None
     is_tls: bool | None = field(default=None, metadata={"serialize": False})
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.tls_context is not None:
             return
 
@@ -60,7 +60,7 @@ class Args:
 
         self.tls_context = ssl.create_default_context(ssl.Purpose.SERVER_AUTH)
 
-    def asdict(self):
+    def asdict(self) -> dict[str, Any]:
         return {
             item.name: getattr(self, item.name)
             for item in fields(self)
@@ -79,7 +79,7 @@ class Client(aiomqtt.Client):
     SYNC_LOG_LEVEL = False
     Args = Args
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         """
 
         Seems a little goofy to sync with logfire on every init, but unsure how to do it better.
@@ -89,7 +89,7 @@ class Client(aiomqtt.Client):
             self.sync_log_level()
         super().__init__(*args, **kwargs)
 
-    def sync_log_level(self):
+    def sync_log_level(self) -> None:
         """
 
         Sync log level with logfire, which might have changed since handler set.

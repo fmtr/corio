@@ -1,4 +1,4 @@
-from typing import TypeVar, Generic
+from typing import Any, TypeVar, Generic
 
 T = TypeVar("T")
 
@@ -10,7 +10,7 @@ class Inherit(Generic[T]):
 
     """
 
-    def __init__(self, parent: T, *args, **kwargs):
+    def __init__(self, parent: T, *args: Any, **kwargs: Any) -> None:
         """
 
         Set parent
@@ -19,7 +19,7 @@ class Inherit(Generic[T]):
         object.__setattr__(self, "_parent", parent)
         super().__init__(*args, **kwargs)
 
-    def __getattribute__(self, name):
+    def __getattribute__(self, name: str) -> Any:
         """
 
         Since regular attribute access checks own methods first, we don't need to do anything fancy to fall back to the parent when not implemented.
@@ -47,7 +47,7 @@ class Inherit(Generic[T]):
         return object.__getattribute__(self, "_parent")
 
     @property
-    def inherit_root(self):
+    def inherit_root(self) -> Any:
         """
 
         Returns the root object in the inheritance hierarchy.

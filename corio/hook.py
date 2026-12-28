@@ -6,12 +6,14 @@ from typing import Any
 
 class MissingExtraError(ImportError):
     """
+
     Error to raise when optional extras are missing.
+
     """
 
     MASK = 'The current module is missing dependencies. To install them, run: `pip install {library}[{extra}] --upgrade`'
 
-    def __init__(self, extra: str):
+    def __init__(self, extra: str) -> None:
         from corio.paths import paths
         message = self.MASK.format(library=paths.name, extra=extra)
         super().__init__(message)
@@ -19,9 +21,11 @@ class MissingExtraError(ImportError):
 
 class MissingExtraMockModule:
     """
+
     Mock module used when optional dependencies are missing.
     Any attribute access or call raises `MissingExtraError` chained from the
     original import exception.
+
     """
 
     def __init__(self, extra: str, exception: ImportError):
@@ -37,8 +41,10 @@ class MissingExtraMockModule:
 
 class ImportHook:
     """
+
     Import hook that translates missing optional dependencies in `corio.*`
     imports into `MissingExtraError`.
+
     """
 
     def __init__(self, auto_register: bool = True) -> None:
