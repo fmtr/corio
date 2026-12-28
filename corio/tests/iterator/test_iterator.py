@@ -10,11 +10,11 @@ from corio import dt, iterator
 
 class _NoopLogger:
     @staticmethod
-    def span(_message):
+    def span(_message, **fields):
         return nullcontext()
 
     @staticmethod
-    def info(_message):
+    def info(_message, **fields):
         return None
 
 
@@ -131,13 +131,13 @@ def test_iterator_logs_spans_and_completion():
 
     class DummyLogger:
         @staticmethod
-        def span(message):
-            events.append(("span", message))
+        def span(message, **fields):
+            events.append(("span", message.format(**fields)))
             return nullcontext()
 
         @staticmethod
-        def info(message):
-            events.append(("info", message))
+        def info(message, **fields):
+            events.append(("info", message.format(**fields)))
 
     class Doc:
         pass
@@ -167,17 +167,17 @@ def test_iterator_warns_when_count_exceeds_total():
 
     class DummyLogger:
         @staticmethod
-        def span(message):
-            events.append(("span", message))
+        def span(message, **fields):
+            events.append(("span", message.format(**fields)))
             return nullcontext()
 
         @staticmethod
-        def info(message):
-            events.append(("info", message))
+        def info(message, **fields):
+            events.append(("info", message.format(**fields)))
 
         @staticmethod
-        def warning(message):
-            events.append(("warning", message))
+        def warning(message, **fields):
+            events.append(("warning", message.format(**fields)))
 
     original_logger = iterator.logger
     iterator.logger = DummyLogger()
@@ -283,13 +283,13 @@ def test_iterator_supports_context_manager():
 
     class DummyLogger:
         @staticmethod
-        def span(message):
-            events.append(("span", message))
+        def span(message, **fields):
+            events.append(("span", message.format(**fields)))
             return nullcontext()
 
         @staticmethod
-        def info(message):
-            events.append(("info", message))
+        def info(message, **fields):
+            events.append(("info", message.format(**fields)))
 
     original_logger = iterator.logger
     iterator.logger = DummyLogger()
@@ -418,13 +418,13 @@ def test_iterator_span_context_manager():
 
     class DummyLogger:
         @staticmethod
-        def span(message):
-            events.append(("span", message))
+        def span(message, **fields):
+            events.append(("span", message.format(**fields)))
             return nullcontext()
 
         @staticmethod
-        def info(message):
-            events.append(("info", message))
+        def info(message, **fields):
+            events.append(("info", message.format(**fields)))
 
     original_logger = iterator.logger
     iterator.logger = DummyLogger()
@@ -448,16 +448,16 @@ async def test_async_iterator_warns_when_count_exceeds_total(monkeypatch):
 
     class DummyLogger:
         @staticmethod
-        def span(_message):
+        def span(_message, **fields):
             return nullcontext()
 
         @staticmethod
-        def info(_message):
+        def info(_message, **fields):
             return None
 
         @staticmethod
-        def warning(message):
-            warnings.append(message)
+        def warning(message, **fields):
+            warnings.append(message.format(**fields))
 
     monkeypatch.setattr(iterator, "logger", DummyLogger())
 

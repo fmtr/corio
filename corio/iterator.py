@@ -468,7 +468,7 @@ class IteratorBase(Generic[IteratorT]):
         Span context for overall iteration lifecycle.
 
         """
-        return logger.span(f"Iterating count={self.total or 'unknown'} items...")
+        return logger.span("Iterating count={total} items...", total=self.total or 'unknown')
 
     @property
     def span_item(self) -> Any:
@@ -479,7 +479,10 @@ class IteratorBase(Generic[IteratorT]):
         """
         texts = [self.percentage_text, self.rate_text, self.elapsed_text, self.eta_text, ]
         stats = join(texts, sep=" | ", )
-        return logger.span(f"Processing {self.item_desc} {self.count}/{self.total or '?'}: {stats}")
+        return logger.span(
+            "Processing {kind} {count}/{total}: {stats}",
+            kind=self.item_desc, count=self.count, total=self.total or '?', stats=stats,
+        )
 
     @property
     def is_over_count(self)-> bool:
@@ -498,7 +501,8 @@ class IteratorBase(Generic[IteratorT]):
         Log successful completion summary for iteration.
 
         """
-        logger.info(f"Completed {suffix_plural(count=self.count, name=self.item_desc)} in {self.elapsed} {self.avg_rate_text}")
+        items = suffix_plural(count=self.count, name=self.item_desc)
+        logger.info("Completed {items} in {elapsed} {rate}", items=items, elapsed=self.elapsed, rate=self.avg_rate_text)
 
     def log_over_total_warning(self) -> None:
         """
@@ -506,7 +510,7 @@ class IteratorBase(Generic[IteratorT]):
         Log a warning when processed count exceeds configured total.
 
         """
-        logger.warning(f"Count exceeded total: {self.count}/{self.total}")
+        logger.warning("Count exceeded total: {count}/{total}", count=self.count, total=self.total)
 
     def __enter__(self):
         """

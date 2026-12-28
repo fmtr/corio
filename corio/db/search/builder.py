@@ -124,7 +124,7 @@ class Builder:
                     )
 
         collection = await self.client.get_collection(collection_name=self.name)
-        logger.info(f'Fetched collection: "{collection}"')
+        logger.info('Fetched collection: "{name}"', name=self.name)
         return collection
 
     @asynccontextmanager
