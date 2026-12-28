@@ -17,7 +17,6 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import db` | `db` / `db.document` | [db](db.md) | Database integrations, including document models and filtered Qdrant chunk retrieval. |
 | `from corio import debug` | `debug` | [debug](debug.md) | Trace execution or drop into an interactive debug shell. |
 | `from corio import dm` | `dm` | [dm](dm.md) | Define Pydantic models for parsing, validating, and serializing data. |
-| `from corio import dns` | `dns` | [dns](dns.md) | Build DNS resolvers and proxies with UDP serving, caching, and DNS-over-HTTPS upstreams. |
 | `from corio import docker` | `docker.client` | [docker](docker.md) | Docker client integration for infrastructure tooling. |
 | `from corio import dt` | - | [dt](dt.md) | Get the current UTC time or timezone-aware datetime bounds. |
 | `from corio import encrypt` | `encrypt` | [encrypt](encrypt.md) | Encrypt whole payloads or selected fields with age while preserving surrounding structure. |

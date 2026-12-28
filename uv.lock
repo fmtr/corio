@@ -925,7 +925,6 @@ all = [
     { name = "deepmerge" },
     { name = "diskcache" },
     { name = "distributed" },
-    { name = "dnspython", extra = ["doh"] },
     { name = "docutils" },
     { name = "dotenv" },
     { name = "esptool" },
@@ -1154,16 +1153,6 @@ dm = [
     { name = "pycountry" },
     { name = "pydantic" },
     { name = "pydantic-extra-types" },
-]
-dns = [
-    { name = "cachetools" },
-    { name = "diskcache" },
-    { name = "dnspython", extra = ["doh"] },
-    { name = "httpx" },
-    { name = "httpx-retries" },
-    { name = "logfire", extra = ["httpx"] },
-    { name = "opentelemetry-exporter-otlp-proto-http" },
-    { name = "opentelemetry-sdk" },
 ]
 doc = [
     { name = "mike" },
@@ -1459,7 +1448,6 @@ requires-dist = [
     { name = "cached-classproperty" },
     { name = "cachetools", marker = "extra == 'all'" },
     { name = "cachetools", marker = "extra == 'caching'" },
-    { name = "cachetools", marker = "extra == 'dns'" },
     { name = "certifi", specifier = ">=2026.10.23" },
     { name = "contexttimer", marker = "extra == 'all'" },
     { name = "contexttimer", marker = "extra == 'profiling'" },
@@ -1478,11 +1466,8 @@ requires-dist = [
     { name = "deepmerge", marker = "extra == 'merging'" },
     { name = "diskcache", marker = "extra == 'all'" },
     { name = "diskcache", marker = "extra == 'caching'" },
-    { name = "diskcache", marker = "extra == 'dns'" },
     { name = "distributed", marker = "extra == 'all'" },
     { name = "distributed", marker = "extra == 'parallel'" },
-    { name = "dnspython", extras = ["doh"], marker = "extra == 'all'", specifier = ">=2.9.2" },
-    { name = "dnspython", extras = ["doh"], marker = "extra == 'dns'", specifier = ">=2.9.2" },
     { name = "docutils", marker = "extra == 'all'", specifier = ">=0.23.1" },
     { name = "docutils", marker = "extra == 'dev'", specifier = ">=0.23.1" },
     { name = "docutils", marker = "extra == 'infra'", specifier = ">=0.23.1" },
@@ -1539,7 +1524,6 @@ requires-dist = [
     { name = "httpx", marker = "extra == 'db-search-compute'" },
     { name = "httpx", marker = "extra == 'dev'" },
     { name = "httpx", marker = "extra == 'dhcp'" },
-    { name = "httpx", marker = "extra == 'dns'" },
     { name = "httpx", marker = "extra == 'http'" },
     { name = "httpx", marker = "extra == 'infra'" },
     { name = "httpx", marker = "extra == 'webhook'" },
@@ -1548,7 +1532,6 @@ requires-dist = [
     { name = "httpx-retries", marker = "extra == 'db-search-compute'" },
     { name = "httpx-retries", marker = "extra == 'dev'" },
     { name = "httpx-retries", marker = "extra == 'dhcp'" },
-    { name = "httpx-retries", marker = "extra == 'dns'" },
     { name = "httpx-retries", marker = "extra == 'http'" },
     { name = "httpx-retries", marker = "extra == 'infra'" },
     { name = "httpx-retries", marker = "extra == 'webhook'" },
@@ -1563,7 +1546,6 @@ requires-dist = [
     { name = "logfire", marker = "extra == 'db-search-compute'" },
     { name = "logfire", marker = "extra == 'dev'" },
     { name = "logfire", marker = "extra == 'dhcp'" },
-    { name = "logfire", marker = "extra == 'dns'" },
     { name = "logfire", marker = "extra == 'http'" },
     { name = "logfire", marker = "extra == 'infra'" },
     { name = "logfire", marker = "extra == 'logging'" },
@@ -1579,7 +1561,6 @@ requires-dist = [
     { name = "logfire", extras = ["httpx"], marker = "extra == 'db-search-compute'" },
     { name = "logfire", extras = ["httpx"], marker = "extra == 'dev'" },
     { name = "logfire", extras = ["httpx"], marker = "extra == 'dhcp'" },
-    { name = "logfire", extras = ["httpx"], marker = "extra == 'dns'" },
     { name = "logfire", extras = ["httpx"], marker = "extra == 'http'" },
     { name = "logfire", extras = ["httpx"], marker = "extra == 'infra'" },
     { name = "logfire", extras = ["httpx"], marker = "extra == 'webhook'" },
@@ -1632,7 +1613,6 @@ requires-dist = [
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'db-search-compute'", specifier = ">=1.46.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'dev'", specifier = ">=1.46.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'dhcp'", specifier = ">=1.46.0" },
-    { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'dns'", specifier = ">=1.46.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'http'", specifier = ">=1.46.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'infra'", specifier = ">=1.46.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", marker = "extra == 'logging'", specifier = ">=1.46.0" },
@@ -1647,7 +1627,6 @@ requires-dist = [
     { name = "opentelemetry-sdk", marker = "extra == 'db-search-compute'", specifier = ">=1.46.0" },
     { name = "opentelemetry-sdk", marker = "extra == 'dev'", specifier = ">=1.46.0" },
     { name = "opentelemetry-sdk", marker = "extra == 'dhcp'", specifier = ">=1.46.0" },
-    { name = "opentelemetry-sdk", marker = "extra == 'dns'", specifier = ">=1.46.0" },
     { name = "opentelemetry-sdk", marker = "extra == 'http'", specifier = ">=1.46.0" },
     { name = "opentelemetry-sdk", marker = "extra == 'infra'", specifier = ">=1.46.0" },
     { name = "opentelemetry-sdk", marker = "extra == 'logging'", specifier = ">=1.46.0" },
@@ -1836,7 +1815,7 @@ requires-dist = [
     { name = "yamlscript", marker = "extra == 'yaml'", specifier = ">=0.2.20" },
     { name = "yamlscript", marker = "extra == 'yml'", specifier = ">=0.2.20" },
 ]
-provides-extras = ["systemd", "path-search", "compute", "dev", "test", "yml", "yaml", "logging", "parallel", "tokenization", "augmentation", "process", "profiling", "docker-client", "unicode", "spaces", "netrc", "hfh", "merging", "api", "api-mcp", "dm", "ai", "openai-api", "semantic", "metrics", "tabular", "html", "interface", "google-api", "caching", "pdf", "debug", "sets", "path-app", "path-type", "dns", "dhcp", "patterns", "http", "setup", "webhook", "browsers", "db", "db-document", "db-search", "db-search-compute", "mqtt", "av", "env", "env-io", "toml", "toml-write", "ha", "ha-api", "doc", "youtube", "infra", "vcs", "tasmota", "encrypt", "cli", "all"]
+provides-extras = ["systemd", "path-search", "compute", "dev", "test", "yml", "yaml", "logging", "parallel", "tokenization", "augmentation", "process", "profiling", "docker-client", "unicode", "spaces", "netrc", "hfh", "merging", "api", "api-mcp", "dm", "ai", "openai-api", "semantic", "metrics", "tabular", "html", "interface", "google-api", "caching", "pdf", "debug", "sets", "path-app", "path-type", "dhcp", "patterns", "http", "setup", "webhook", "browsers", "db", "db-document", "db-search", "db-search-compute", "mqtt", "av", "env", "env-io", "toml", "toml-write", "ha", "ha-api", "doc", "youtube", "infra", "vcs", "tasmota", "encrypt", "cli", "all"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2338,13 +2317,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/76/49/900383b471c645a3c397f47b3211d1fcecb3a540c98f683494cdf86b33de/dnspython-2.9.2.tar.gz", hash = "sha256:8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9", size = 455484, upload-time = "2026-11-03T23:56:53.601Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl", hash = "sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8", size = 360455, upload-time = "2026-11-03T23:56:52.088Z" },
-]
-
-[package.optional-dependencies]
-doh = [
-    { name = "h2" },
-    { name = "httpcore2" },
-    { name = "httpx2" },
 ]
 
 [[package]]
