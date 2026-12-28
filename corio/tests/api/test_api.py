@@ -151,7 +151,11 @@ def test_endpoint_registration_sets_openapi_summary_and_operation_id():
             return [Health]
 
     class Health(api.endpoint.API):
-        """Service health."""
+        """
+
+        Service health.
+
+        """
 
         PATH = "/health"
 

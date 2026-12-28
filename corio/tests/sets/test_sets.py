@@ -1,5 +1,6 @@
 import pytest
 import asyncio
+import sys
 
 from cached_classproperty import cached_classproperty
 
@@ -113,3 +114,145 @@ def test_dotenv_source_uses_default_repo_path(tmp_path):
     settings = make_settings(paths)
 
     assert settings().value == 'from-dotenv'
+
+def make_yaml_settings(package_paths, yaml_file):
+    class Settings(Base):
+        paths = package_paths
+        value: str | None = None
+
+        @classmethod
+        def find_yaml_file(cls):
+            return yaml_file
+
+    return Settings
+
+
+def test_yaml_source_reads_plain_yaml_file(tmp_path):
+    repo = Path(tmp_path)
+    config = repo / 'settings.yaml'
+    config.write_text('value: quince\n')
+    settings = make_yaml_settings(make_package_paths(repo), config)
+
+    assert settings().value == 'quince'
+
+
+def test_yaml_source_reads_yaml_script_expression(tmp_path):
+    repo = Path(tmp_path)
+    config = repo / 'settings.ys'
+    config.write_text("!ys-0:\nfruit =: 'pear'\nsuffix =: 'plum'\nvalue:: \"$fruit $suffix\"\n")
+    settings = make_yaml_settings(make_package_paths(repo), config)
+
+    assert settings().value == 'pear plum'
+
+
+def test_yaml_source_ignores_empty_file(tmp_path):
+    repo = Path(tmp_path)
+    config = repo / 'settings.yaml'
+    config.write_text('')
+    settings = make_yaml_settings(make_package_paths(repo), config)
+
+    assert settings().value is None
+
+
+def test_yaml_source_ignores_missing_file(tmp_path):
+    repo = Path(tmp_path)
+    settings = make_yaml_settings(make_package_paths(repo), repo / 'absent.yaml')
+
+    assert settings().value is None
+
+
+def test_yaml_source_is_skipped_without_a_path(tmp_path):
+    class Settings(Base):
+        paths = make_package_paths(Path(tmp_path))
+        value: str | None = None
+
+        @classmethod
+        def find_yaml_file(cls):
+            return None
+
+    assert Settings.get_yaml_source(Settings) is None
+    assert Settings().value is None
+
+
+def test_dotenv_source_is_skipped_without_a_path(tmp_path):
+    class Settings(Base):
+        paths = make_package_paths(Path(tmp_path))
+        value: str | None = None
+
+        @classmethod
+        def find_env_file(cls):
+            return None
+
+    assert Settings.get_dotenv_source(Settings) is None
+    assert Settings().value is None
+
+
+def test_find_yaml_file_defaults_to_package_settings(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['prog'])
+    paths = make_package_paths(Path(tmp_path))
+    settings = make_settings(paths)
+
+    assert settings.find_yaml_file() == paths.settings
+
+
+def test_find_yaml_file_uses_cli_config_override(tmp_path, monkeypatch):
+    override = Path(tmp_path) / 'chosen.yaml'
+    monkeypatch.setattr(sys, 'argv', ['prog', '--config', str(override)])
+    settings = make_settings(make_package_paths(Path(tmp_path)))
+
+    assert settings.find_yaml_file() == override
+
+
+def test_find_env_file_uses_cli_env_override(tmp_path, monkeypatch):
+    override = Path(tmp_path) / 'chosen.env'
+    monkeypatch.setattr(sys, 'argv', ['prog', '--env', str(override)])
+    settings = make_settings(make_package_paths(Path(tmp_path)))
+
+    assert settings.find_env_file() == override
+
+
+def test_version_reads_package_metadata(tmp_path):
+    repo = Path(tmp_path)
+    (repo / 'pyproject.package.toml').write_text('[tool.corio.metadata]\nversion = "1.2.3"\n')
+    paths = make_package_paths(repo)
+    paths.path = repo
+    settings = make_settings(paths)
+
+    assert settings().version == '1.2.3'
+
+
+def test_subclass_replaces_paths_and_enables_cli(tmp_path, monkeypatch):
+    monkeypatch.setattr(sys, 'argv', ['prog'])
+    paths = make_package_paths(Path(tmp_path))
+    Derived = Base.subclass(paths)
+
+    assert issubclass(Derived, Base)
+    assert Derived.paths is paths
+    assert Derived().config is None
+
+
+def test_instance_is_cached_per_class(tmp_path):
+    first_class = make_settings(make_package_paths(Path(tmp_path)))
+    second_class = make_settings(make_package_paths(Path(tmp_path)))
+
+    instance = first_class.instance
+    assert isinstance(instance, first_class)
+    assert first_class.instance is instance
+    assert second_class.instance is not instance
+
+
+def test_run_subs_returns_result_when_exit_returns(tmp_path, monkeypatch):
+    class Quiet(make_settings(make_package_paths(Path(tmp_path)))):
+        def exit(self, result):
+            return result
+
+    class Command:
+        def run(self):
+            return 5
+
+    monkeypatch.setattr("pydantic_settings.get_subcommand", lambda *args, **kwargs: Command())
+
+    result = asyncio.run(Quiet().run())
+
+    assert result.ran is True
+    assert result.result == 5
