@@ -32,6 +32,11 @@ class HTTPClientDoH(https.AsyncClient):
 
     @cached_property
     def retry(self) -> Retry:
+        """
+
+        Return the DoH-appropriate retry strategy
+
+        """
         return RETRY_STRATEGY
 
 
@@ -48,7 +53,12 @@ class Plain:
     ttl_min: Optional[int] = None
     ttl_defaults: Dict[str, int] | None = None
 
-    async def resolve(self, exchange: Exchange):
+    async def resolve(self, exchange: Exchange) -> None:
+        """
+
+        Resolve the exchange's query over plain UDP DNS
+
+        """
 
         with logger.span(f'UDP {self.host}:{self.port}'):
             response_plain = await dnspython_asyncquery.udp(
@@ -63,7 +73,12 @@ class Plain:
 
         exchange.response = response
 
-    async def aclose(self):
+    async def aclose(self) -> None:
+        """
+
+        Close the transport; plain DNS holds no persistent resources
+
+        """
         pass
 
 
@@ -85,6 +100,11 @@ class HTTP:
     _ip: Optional[str] = field(default=None, init=False, repr=False)
 
     async def get_ip(self) -> str:
+        """
+
+        Resolve and cache the DoH host address via bootstrap DNS
+
+        """
         if self._ip is not None:
             return self._ip
 
@@ -94,10 +114,10 @@ class HTTP:
         self._ip = next(iter(exchange.response.answer.items.keys())).address
         return self._ip
 
-    async def resolve(self, exchange: Exchange):
+    async def resolve(self, exchange: Exchange) -> None:
         """
 
-        Resolve via DoH
+        Resolve the exchange's query via DNS over HTTPS
 
         """
 
@@ -115,5 +135,10 @@ class HTTP:
             exchange.is_complete = True
             logger.exception(str(exception))
 
-    async def aclose(self):
+    async def aclose(self) -> None:
+        """
+
+        Close the shared DoH HTTP client
+
+        """
         await self.CLIENT.aclose()

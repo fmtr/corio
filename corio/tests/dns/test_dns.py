@@ -9,6 +9,7 @@ from dns import rcode as dnspython_rcode
 
 from corio.dns import client as dns_client
 from corio.dns import dm as dns_dm
+from corio.dns import proxy as dns_proxy
 from corio.dns import server as dns_server
 
 
@@ -270,6 +271,18 @@ async def test_server_returns_servfail_when_upstream_raises():
     assert response.rcode() == dnspython_rcode.SERVFAIL
     assert not response.answer
     assert exchange.is_complete
+
+
+def test_proxy_requires_an_upstream_client() -> None:
+    with pytest.raises(TypeError):
+        dns_proxy.Proxy(host='127.0.0.1', port=5353)
+
+
+@pytest.mark.asyncio
+async def test_plain_server_closes_without_a_client() -> None:
+    server = dns_server.Plain(host='127.0.0.1', port=5353)
+    await server.close()
+    assert server.client is None
 
 
 @pytest.mark.asyncio

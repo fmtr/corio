@@ -1,6 +1,7 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
-from corio.dns import server, client
+from corio.dns import client as dns_client
+from corio.dns import server
 from corio.dns.dm import Exchange
 from corio.logs import logger
 
@@ -13,9 +14,9 @@ class Proxy(server.Plain):
 
     """
 
-    client: client.HTTP
+    client: dns_client.HTTP = field()
 
-    def process_question(self, exchange: Exchange):
+    def process_question(self, exchange: Exchange) -> None:
         """
 
         Modify exchange based on initial question.
@@ -23,7 +24,7 @@ class Proxy(server.Plain):
         """
         return
 
-    def process_upstream(self, exchange: Exchange):
+    def process_upstream(self, exchange: Exchange) -> None:
         """
 
         Modify exchange after upstream response.
@@ -31,7 +32,7 @@ class Proxy(server.Plain):
         """
         return
 
-    def finalize(self, exchange: Exchange):
+    def finalize(self, exchange: Exchange) -> None:
         """
 
         Finalize a still open exchange.

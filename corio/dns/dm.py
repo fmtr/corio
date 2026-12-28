@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from functools import cached_property
-from typing import Self, Optional, List, Dict
+from typing import Any, Self, Optional, List, Dict
 
 import dns
 import httpx
@@ -35,10 +35,20 @@ class BaseDNSData:
 
     @cached_property
     def message(self) -> Message:
+        """
+
+        Parse the wire payload into a DNS message
+
+        """
         return dns.message.from_wire(self.wire)
 
     @classmethod
-    def from_message(cls, message: Message, **kwargs) -> Self:
+    def from_message(cls, message: Message, **kwargs: Any) -> Self:
+        """
+
+        Initialise from a DNS message
+
+        """
         return cls(message.to_wire(), **kwargs)
 
 @dataclass
@@ -76,10 +86,20 @@ class Response(BaseDNSData):
 
     @property
     def rcode(self) -> dnspython_rcode.Rcode:
+        """
+
+        Return the response code
+
+        """
         return self.message.rcode()
 
     @property
     def rcode_text(self) -> str:
+        """
+
+        Return the response code as text
+
+        """
         return dnspython_rcode.to_text(self.rcode)
 
     @property
@@ -101,7 +121,7 @@ class Response(BaseDNSData):
 
 
 
-    def __str__(self):
+    def __str__(self) -> str:
         """
 
         Put answer and ID text in string representation.
@@ -129,35 +149,75 @@ class Request(BaseDNSData):
 
     @cached_property
     def question(self) -> RRset:
+        """
+
+        Return the first question in the request
+
+        """
         return self.message.question[0]
 
     @cached_property
-    def is_valid(self):
+    def is_valid(self) -> bool:
+        """
+
+        Return whether the request contains a question
+
+        """
         return len(self.message.question) != 0
 
     @cached_property
-    def type(self):
+    def type(self) -> dns.rdatatype.RdataType:
+        """
+
+        Return the record type of the question
+
+        """
         return self.question.rdtype
 
     @cached_property
-    def type_text(self):
+    def type_text(self) -> str:
+        """
+
+        Return the question record type as text
+
+        """
         return dns.rdatatype.to_text(self.type)
 
     @cached_property
-    def name(self):
+    def name(self) -> dns.name.Name:
+        """
+
+        Return the queried name
+
+        """
         return self.question.name
 
     @cached_property
-    def name_text(self):
+    def name_text(self) -> str:
+        """
+
+        Return the queried name as text
+
+        """
         return self.name.to_text()
 
-    def get_response_template(self):
+    def get_response_template(self) -> Message:
+        """
+
+        Build an empty recursive-answer response for this request
+
+        """
         message = dns.message.make_response(self.message)
         message.flags |= dns.flags.RA
         return message
 
     @cached_property
     def blackhole(self) -> Response:
+        """
+
+        Return an NXDOMAIN response for this request
+
+        """
         blackhole = self.get_response_template()
         blackhole.set_rcode(dns.rcode.NXDOMAIN)
         response = Response.from_message(blackhole)
@@ -182,17 +242,32 @@ class Exchange:
     is_complete: bool = False
 
     @property
-    def addr(self):
+    def addr(self) -> tuple[str, int]:
+        """
+
+        Return the client address tuple
+
+        """
         return self.ip, self.port
 
     @classmethod
-    def from_wire(cls, wire: bytes, **kwargs) -> Self:
+    def from_wire(cls, wire: bytes, **kwargs: Any) -> Self:
+        """
+
+        Initialise an exchange from a wire payload with a response template
+
+        """
         request = Request(wire)
         response = Response.from_message(request.get_response_template())
         return cls(request=request, response=response, **kwargs)
 
     @cached_property
-    def client(self):
+    def client(self) -> str:
+        """
+
+        Return the client address as text
+
+        """
         return f'{self.ip}:{self.port}'
 
     @property
@@ -238,7 +313,7 @@ class Exchange:
         return query
 
     @property
-    def key(self):
+    def key(self) -> tuple[str, ...]:
         """
 
         Hashable key for caching
