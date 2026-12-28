@@ -14,16 +14,16 @@ class TypeConversionFailed(ValueError):
     """
 
 
-def get_failure_message(raw, type_type):
+def get_failure_message(raw: Any, type_type: type) -> str:
     """
 
     Create generic type conversion failure message.
 
     """
-    return f'Failed to convert "{raw}" (type: {type(raw)}) to type {type_type}'
+    return f'Failed to convert {raw!r} (type: {type(raw)}) to type {type_type}'
 
 
-def is_numeric(value) -> bool:
+def is_numeric(value: Any) -> bool:
     """
 
     Test whether a variable is any numeric type
