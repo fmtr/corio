@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from itertools import chain, batched
 
-from collections.abc import AsyncIterable
+from collections.abc import AsyncIterable, Callable
 from datetime import timedelta
 from types import EllipsisType
 from typing import AsyncIterator as TypingAsyncIterator
@@ -10,10 +10,12 @@ from typing import (
     List,
     Dict,
     Any,
+    TYPE_CHECKING,
     TypeVar,
     Generic,
     Iterable,
     Mapping,
+    NoReturn,
     Sequence,
     Iterator as TypingIterator,
 )
@@ -23,8 +25,11 @@ from corio.datatype import is_none
 from corio.logs import logger
 from corio.strings import join, suffix_plural
 
+if TYPE_CHECKING:
+    from corio import Path
 
-def enlist(value) -> List[Any]:
+
+def enlist(value: Any) -> List[Any]:
     """
 
     Make a non-list into a singleton list
@@ -48,7 +53,7 @@ def dict_records_to_lists(data: List[Dict[Any, Any]], missing: Any = None) -> Di
     return as_lists
 
 
-def get_batch_sizes(total, num_batches):
+def get_batch_sizes(total: int, num_batches: int) -> list[int]:
     """
 
     Calculate the sizes of batches for a given total number of items and number of batches.
@@ -57,7 +62,7 @@ def get_batch_sizes(total, num_batches):
     return [total // num_batches + (1 if x < total % num_batches else 0) for x in range(num_batches)]
 
 
-def chunk_data(data, size: int):
+def chunk_data(data: Sequence[ilistT], size: int) -> list[list[ilistT]]:
     """
 
     Chunk data into batches of a given size, plus any remainder
@@ -67,7 +72,7 @@ def chunk_data(data, size: int):
     return chunked
 
 
-def rebatch(batches, size: int):
+def rebatch(batches: Iterable[Iterable[ilistT]], size: int) -> TypingIterator[tuple[ilistT, ...]]:
     """
 
     Rebatch arbitrary-sized input batches into fixed-size output batches.
@@ -76,7 +81,7 @@ def rebatch(batches, size: int):
     return batched(chain.from_iterable(batches), size)
 
 
-def strip_none(*items):
+def strip_none(*items: Any) -> list[Any]:
     """
 
     Remove nones from a list of arguments
@@ -85,7 +90,7 @@ def strip_none(*items):
     return [item for item in items if not is_none(item)]
 
 
-def dedupe(items):
+def dedupe(items: Iterable[ilistT]) -> list[ilistT]:
     """
 
     Deduplicate a list of items, retaining order
@@ -94,7 +99,7 @@ def dedupe(items):
     return list(dict.fromkeys(items))
 
 
-def get_class_lookup(*classes, name_function=lambda cls: cls.__name__):
+def get_class_lookup(*classes: type, name_function: Callable[[type], str] = lambda cls: cls.__name__) -> dict[str, type]:
     """
 
     Dictionary of class names to classes
@@ -103,7 +108,12 @@ def get_class_lookup(*classes, name_function=lambda cls: cls.__name__):
     return {name_function(cls): cls for cls in classes}
 
 
-def flatten_tree(data, node=None, flat=None, sep=None):
+def flatten_tree(
+        data: Any,
+        node: Path | None = None,
+        flat: dict[Path, Any] | None = None,
+        sep: str | None = None,
+) -> dict[Path, Any] | dict[str, Any]:
     """
 
     Flatten a nested dictionary or list into a single level dictionary, with Paths as keys
@@ -150,7 +160,7 @@ class ilist(list[ilistT], Generic[ilistT]):
     """
 
     @classmethod
-    def __get_pydantic_core_schema__(cls, source, handler):
+    def __get_pydantic_core_schema__(cls, source: Any, handler: Any) -> Any:
         """
 
         Allow pydantic serialisation as list
@@ -170,7 +180,7 @@ class ilist(list[ilistT], Generic[ilistT]):
             serialization=core_schema.plain_serializer_function_ser_schema(list),
         )
 
-    def __init__(self, iterable: Iterable[ilistT] = ()):
+    def __init__(self, iterable: Iterable[ilistT] = ()) -> None:
         """
 
         Initialize with iterable
@@ -179,7 +189,7 @@ class ilist(list[ilistT], Generic[ilistT]):
         super().__init__(iterable)
         self.current: ilistT | None = self[0] if self else None
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> fdict:
         """
 
         Return a lookup dict keyed on the specified field of each item in the self/list.
@@ -245,7 +255,7 @@ class fdict(dict[fdictK, ilist[ilistT]], Generic[fdictK, ilistT]):
         value = next(iter(values))
         return value
 
-    def get(self, key: fdictK, default=None):
+    def get(self, key: fdictK, default: Any = None) -> Any:
         """
 
         Return the singleton value for a key, or the default when absent.
@@ -255,7 +265,7 @@ class fdict(dict[fdictK, ilist[ilistT]], Generic[fdictK, ilistT]):
             return default
         return self[key]
 
-    def raise_immutable(self):
+    def raise_immutable(self) -> NoReturn:
         """
 
         Raise the error shared by all mutation attempts.
@@ -263,28 +273,28 @@ class fdict(dict[fdictK, ilist[ilistT]], Generic[fdictK, ilistT]):
         """
         raise TypeError(f"{type(self).__name__} is immutable")
 
-    def __setitem__(self, key, item):
+    def __setitem__(self, key: fdictK, item: ilistT) -> None:
         self.raise_immutable()
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: fdictK) -> None:
         self.raise_immutable()
 
-    def clear(self):
+    def clear(self) -> None:
         self.raise_immutable()
 
-    def pop(self, key, *args):
+    def pop(self, key: fdictK, *args: Any) -> None:
         self.raise_immutable()
 
-    def popitem(self):
+    def popitem(self) -> None:
         self.raise_immutable()
 
-    def setdefault(self, key, item=None):
+    def setdefault(self, key: fdictK, item: ilistT | None = None) -> None:
         self.raise_immutable()
 
-    def update(self, other=(), /, **kwargs):
+    def update(self, other: Any = (), /, **kwargs: Any) -> None:
         self.raise_immutable()
 
-    def __ior__(self, other):
+    def __ior__(self, other: Any) -> None:
         self.raise_immutable()
 
 IterDifferT = TypeVar("IterDifferT")
@@ -298,7 +308,7 @@ class IterDiffer(Generic[IterDifferT]):
 
     """
 
-    def __init__(self, before: Iterable[IterDifferT], after: Iterable[IterDifferT]):
+    def __init__(self, before: Iterable[IterDifferT], after: Iterable[IterDifferT]) -> None:
         """
 
         Initialize with two iterables.
@@ -351,7 +361,12 @@ class IteratorBase(Generic[IteratorT]):
 
     """
 
-    def __init__(self, iterable: Iterable[IteratorT] | AsyncIterable[IteratorT], *, total: int | None = None):
+    def __init__(
+            self,
+            iterable: Iterable[IteratorT] | AsyncIterable[IteratorT],
+            *,
+            total: int | None = None,
+    ) -> None:
         """
 
         Initialize with iterable and optional explicit total.
@@ -365,7 +380,7 @@ class IteratorBase(Generic[IteratorT]):
         self._span_context = None
 
     @classmethod
-    def span(cls):
+    def span(cls) -> IteratorBase:
         """
 
         Return an iterator usable as a lightweight timing/logging context manager.
@@ -386,12 +401,14 @@ class IteratorBase(Generic[IteratorT]):
             return None
 
     @property
-    def elapsed(self) -> timedelta:
+    def elapsed(self) -> timedelta | None:
         """
 
-        Time elapsed since iteration started.
+        Time elapsed since iteration started, or None before it starts.
 
         """
+        if self.started_at is None:
+            return None
         elapsed = dt.now() - self.started_at
         return elapsed
 
@@ -403,9 +420,9 @@ class IteratorBase(Generic[IteratorT]):
 
         """
         elapsed = self.elapsed
-        if elapsed.seconds <= 0:
+        if not elapsed or elapsed.total_seconds() <= 0:
             return None
-        return self.count / elapsed.seconds
+        return self.count / elapsed.total_seconds()
 
     @property
     def percentage(self) -> float | None:
@@ -445,7 +462,7 @@ class IteratorBase(Generic[IteratorT]):
         return self.item.__class__.__name__
 
     @property
-    def span_iteration(self):
+    def span_iteration(self) -> Any:
         """
 
         Span context for overall iteration lifecycle.
@@ -454,7 +471,7 @@ class IteratorBase(Generic[IteratorT]):
         return logger.span(f"Iterating count={self.total or 'unknown'} items...")
 
     @property
-    def span_item(self):
+    def span_item(self) -> Any:
         """
 
         Span context for per-item processing with stats.
@@ -570,7 +587,9 @@ class IteratorBase(Generic[IteratorT]):
         Formatted elapsed-time text for span stats.
 
         """
-        return f"elapsed={self.elapsed}"
+        if (elapsed := self.elapsed) is None:
+            return None
+        return f"elapsed={elapsed}"
 
     @property
     def avg_rate_text(self) -> str | None:
@@ -585,7 +604,11 @@ class IteratorBase(Generic[IteratorT]):
 
 
 class Iterator(IteratorBase[IteratorT]):
-    """Observe a synchronous iterable with progress and throughput stats."""
+    """
+
+    Observe a synchronous iterable with progress and throughput stats.
+
+    """
 
     def __iter__(self) -> TypingIterator[IteratorT]:
         self.count = 0
@@ -609,7 +632,11 @@ class Iterator(IteratorBase[IteratorT]):
 
 
 class AsyncIterator(IteratorBase[IteratorT]):
-    """Observe an asynchronous iterable with progress and throughput stats."""
+    """
+
+    Observe an asynchronous iterable with progress and throughput stats.
+
+    """
 
     async def __aiter__(self) -> TypingAsyncIterator[IteratorT]:
         self.count = 0

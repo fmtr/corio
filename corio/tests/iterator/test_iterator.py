@@ -1,8 +1,11 @@
-import pytest
+import random
 from contextlib import nullcontext
 from dataclasses import dataclass
+from datetime import timedelta
 
-from corio import iterator
+import pytest
+
+from corio import dt, iterator
 
 
 class _NoopLogger:
@@ -304,6 +307,89 @@ def test_iterator_supports_context_manager():
     assert any(message.startswith("Completed 1 item") for message in info_events)
 
 
+MUTATIONS = {
+    "del": lambda values: values.__delitem__("key"),
+    "setitem": lambda values: values.__setitem__("key", 4),
+    "clear": lambda values: values.clear(),
+    "pop": lambda values: values.pop("key"),
+    "popitem": lambda values: values.popitem(),
+    "setdefault": lambda values: values.setdefault("key"),
+    "update": lambda values: values.update({"key": 4}),
+    "ior": lambda values: values.__ior__({"key": 4}),
+}
+
+
+@pytest.mark.parametrize("name", sorted(MUTATIONS))
+def test_fdict_rejects_every_mutation(name):
+    values = iterator.fdict((("key", 1), ("key", 2), ("other", 3)))
+    before = dict(values)
+
+    with pytest.raises(TypeError):
+        MUTATIONS[name](values)
+
+    assert dict(values) == before
+
+
+def _timed(count: int, total: int, elapsed: timedelta) -> iterator.IteratorBase:
+    wrapped = iterator.Iterator([], total=total)
+    wrapped.count = count
+    wrapped.item = 1
+    wrapped.started_at = dt.now() - elapsed
+    return wrapped
+
+
+def test_iterator_rate_uses_full_elapsed_duration():
+    wrapped = _timed(count=10, total=100, elapsed=timedelta(days=1, seconds=10))
+
+    assert wrapped.rate == pytest.approx(10 / 86410, rel=1e-3)
+
+
+def test_iterator_rate_and_eta_from_elapsed_window():
+    wrapped = _timed(count=20, total=30, elapsed=timedelta(seconds=10))
+
+    assert wrapped.rate == pytest.approx(2.0, rel=1e-3)
+    assert wrapped.eta == timedelta(seconds=5)
+
+
+def test_iterator_eta_clamps_to_zero_when_over_total():
+    wrapped = _timed(count=20, total=10, elapsed=timedelta(seconds=10))
+
+    assert wrapped.eta == timedelta(0)
+
+
+def test_iterator_stat_texts_when_timed():
+    wrapped = _timed(count=20, total=30, elapsed=timedelta(seconds=10))
+
+    assert wrapped.count_text == "count=20"
+    assert wrapped.percentage_text == "66.7%"
+    assert wrapped.rate_text == "2.00 ints"
+    assert wrapped.avg_rate_text == "avg=2.00 ints/s"
+    assert wrapped.eta_text.startswith("eta=0:00:05 wall=")
+    assert wrapped.elapsed_text.startswith("elapsed=0:00:10")
+
+
+def test_iterator_stat_texts_absent_before_timing_starts(monkeypatch):
+    monkeypatch.setattr(iterator, "logger", _NoopLogger())
+    wrapped = iterator.Iterator([1, 2], total=2)
+
+    assert wrapped.elapsed is None
+    assert wrapped.elapsed_text is None
+    assert wrapped.rate is None
+    assert wrapped.eta is None
+    assert wrapped.rate_text is None
+    assert wrapped.avg_rate_text is None
+    assert wrapped.eta_text is None
+
+
+def test_get_class_lookup_names_and_custom_key():
+    lookup = iterator.get_class_lookup(_Obj, _Tool)
+
+    assert lookup == {"_Obj": _Obj, "_Tool": _Tool}
+    assert iterator.get_class_lookup() == {}
+    custom = iterator.get_class_lookup(_Obj, name_function=lambda cls: cls.__name__.lower())
+    assert custom == {"_obj": _Obj}
+
+
 @pytest.mark.asyncio
 async def test_async_iterator_yields_stats_and_closes_source(monkeypatch):
     monkeypatch.setattr(iterator, "logger", _NoopLogger())
@@ -354,3 +440,139 @@ def test_iterator_span_context_manager():
     assert len(span_events) == 1
     assert span_events[0].startswith("Iterating")
     assert any(message.startswith("Completed 1 item") for message in info_events)
+
+
+@pytest.mark.asyncio
+async def test_async_iterator_warns_when_count_exceeds_total(monkeypatch):
+    warnings = []
+
+    class DummyLogger:
+        @staticmethod
+        def span(_message):
+            return nullcontext()
+
+        @staticmethod
+        def info(_message):
+            return None
+
+        @staticmethod
+        def warning(message):
+            warnings.append(message)
+
+    monkeypatch.setattr(iterator, "logger", DummyLogger())
+
+    async def source():
+        for value in (1, 2, 3):
+            yield value
+
+    wrapped = iterator.AsyncIterator(source(), total=2)
+    values = [value async for value in wrapped]
+
+    assert values == [1, 2, 3]
+    assert wrapped.count == 3
+    assert any("3/2" in message for message in warnings)
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_chunking_invariants(seed):
+    rng = random.Random(seed)
+    data = [rng.randint(-9, 9) for _ in range(rng.randint(0, 40))]
+    size = rng.randint(1, 7)
+
+    chunks = iterator.chunk_data(data, size)
+    assert [item for chunk in chunks for item in chunk] == data
+    assert all(len(chunk) <= size for chunk in chunks)
+    assert all(len(chunk) == size for chunk in chunks[:-1])
+    assert len(chunks) == -(-len(data) // size)
+
+    rebatched = list(iterator.rebatch([list(chunk) for chunk in chunks], size))
+    assert [item for chunk in rebatched for item in chunk] == data
+    assert all(len(chunk) == size for chunk in rebatched[:-1])
+
+    num_batches = rng.randint(1, 6)
+    sizes = iterator.get_batch_sizes(len(data), num_batches)
+    assert sum(sizes) == len(data)
+    assert len(sizes) == num_batches
+    assert max(sizes) - min(sizes) <= 1
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_dedupe_and_enlist_invariants(seed):
+    rng = random.Random(seed)
+    items = [rng.choice("abcd") for _ in range(rng.randint(0, 20))]
+
+    deduped = iterator.dedupe(items)
+    assert set(deduped) == set(items)
+    assert len(set(deduped)) == len(deduped)
+    assert deduped == [key for index, key in enumerate(items) if items.index(key) == index]
+    assert iterator.dedupe(deduped) == deduped
+
+    for value in (None, 0, "", "x", (1,), {"a": 1}):
+        assert iterator.enlist(value) == [value]
+
+    listed = [1, 2]
+    assert iterator.enlist(listed) is listed
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_iterdiffer_partition_invariants(seed):
+    rng = random.Random(seed)
+    universe = list(range(8))
+    before = rng.sample(universe, rng.randint(0, 8))
+    after = rng.sample(universe, rng.randint(0, 8))
+
+    diff = iterator.IterDiffer(before, after)
+    assert diff.added == set(after) - set(before)
+    assert diff.removed == set(before) - set(after)
+    assert diff.same == set(before) & set(after)
+    assert not diff.added & diff.removed
+    assert diff.added | diff.removed | diff.same == set(before) | set(after)
+    assert diff.is_changed is bool(diff.added or diff.removed)
+
+
+def _count_leaves(node) -> int:
+    if isinstance(node, dict):
+        return sum(_count_leaves(value) for value in node.values())
+    if isinstance(node, list):
+        return sum(_count_leaves(value) for value in node)
+    return 1
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_flatten_tree_invariants(seed):
+    rng = random.Random(seed)
+
+    def make(depth: int):
+        if depth >= 2 or rng.random() < 0.4:
+            return rng.randint(0, 9)
+        if rng.random() < 0.5:
+            return {f"k{i}": make(depth + 1) for i in range(rng.randint(0, 3))}
+        return [make(depth + 1) for _ in range(rng.randint(0, 3))]
+
+    data = make(0)
+    flat = iterator.flatten_tree(data)
+    sep_flat = iterator.flatten_tree(data, sep=".")
+
+    assert len(flat) == _count_leaves(data)
+    assert len(sep_flat) == len(flat)
+    assert sorted(flat.values()) == sorted(sep_flat.values())
+
+
+@pytest.mark.parametrize("seed", range(12))
+def test_ilist_lookup_ambiguity_invariants(seed):
+    rng = random.Random(seed)
+    keys = [f"k{rng.randint(0, 3)}" for _ in range(rng.randint(1, 8))]
+    objects = iterator.ilist([_Obj(key=key, value=index) for index, key in enumerate(keys)])
+
+    for key in set(keys):
+        expected = [index for index, item in enumerate(keys) if item == key]
+        matches = objects.key[key, ...]
+        assert [match.value for match in matches] == expected
+
+        if len(expected) == 1:
+            assert objects.key[key].value == expected[0]
+        else:
+            with pytest.raises(KeyError):
+                objects.key[key]
+
+    assert objects.current is objects[0]
