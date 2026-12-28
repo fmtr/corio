@@ -7,7 +7,8 @@ import pytest
 from packaging.requirements import Requirement
 from setuptools import build_meta
 
-from corio import entrypoint
+from corio import entrypoint, env
+from corio.constants import Constants
 from corio import strings
 from corio import version
 from corio.infra.api import DocumentationRelease, PreVersion, Release
@@ -1581,7 +1582,33 @@ def test_releaser_rolls_back_incrementors_and_reraises_failure(tmp_path):
     ]
 
 
+def test_release_checks_all_tokens_before_fetch(monkeypatch):
+    keys = [
+        Constants.GITHUB_TOKEN_KEY,
+        Constants.PACKAGE_INDEX_PRIVATE_TOKEN_KEY,
+        Constants.PACKAGE_INDEX_PUBLIC_TOKEN_KEY,
+        Constants.CONTAINER_INDEX_PUBLIC_TOKEN_KEY,
+    ]
+    for key in keys:
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv(Constants.PACKAGE_INDEX_PUBLIC_TOKEN_KEY, "   ")
+    metadata = SimpleNamespace(is_pypi=True, is_dockerhub=True, container_host=None)
+    paths = SimpleNamespace(name="sample", metadata=metadata)
+    releaser = Releaser(SimpleNamespace(name="sample", paths=paths))
+    releaser.repo = SimpleNamespace(fetch=lambda: pytest.fail("unexpected fetch"))
+
+    with pytest.raises(env.MissingEnvironmentVariable) as error:
+        releaser.run()
+
+    for key in keys:
+        assert key in str(error.value)
+
+
 def test_releaser_run_cleans_up_after_successful_release(monkeypatch):
+    monkeypatch.setenv(Constants.GITHUB_TOKEN_KEY, "synthetic")
+    monkeypatch.setenv(Constants.PACKAGE_INDEX_PRIVATE_TOKEN_KEY, "synthetic")
+    monkeypatch.delenv(Constants.PACKAGE_INDEX_PUBLIC_TOKEN_KEY, raising=False)
+    monkeypatch.delenv(Constants.CONTAINER_INDEX_PUBLIC_TOKEN_KEY, raising=False)
     events = []
 
     class _Repo:

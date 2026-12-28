@@ -99,6 +99,7 @@ class ReleaseShortlink(Release):
     Points the project short link at the released Tappack asset.
 
     """
+    TOKEN_KEY = "SHLINK_API_KEY"
     URL = "https://fmtr.link/rest/v3/short-urls/{}"
 
     @property
@@ -108,7 +109,7 @@ class ReleaseShortlink(Release):
         Return the Shlink API token
 
         """
-        return env.get("SHLINK_API_KEY")
+        return env.get(self.TOKEN_KEY)
 
     @property
     def asset_url(self) -> str:

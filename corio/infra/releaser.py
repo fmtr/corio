@@ -100,6 +100,7 @@ class Releaser(Inherit[ProjectBase]):
 
         from corio.infra.stack import Production
 
+        self.check_tokens(release)
         self.repo.fetch()
         self.increment()
         self.commit()
@@ -118,6 +119,23 @@ class Releaser(Inherit[ProjectBase]):
         if release:
             self.release()
             self.cleanup()
+
+    def check_tokens(self, release: bool) -> None:
+        """
+
+        Check publishing credentials before touching the repository.
+
+        """
+        keys = []
+        if release:
+            keys.extend(target.TOKEN_KEY for target in self.releases if target.TOKEN_KEY)
+        if self.should_build_image and self.paths.metadata.is_dockerhub:
+            keys.append(Constants.CONTAINER_INDEX_PUBLIC_TOKEN_KEY)
+
+        missing = [key for key in keys if not env.get(key, default="").strip()]
+        if missing:
+            names = ", ".join(missing)
+            raise env.MissingEnvironmentVariable(f"Missing release credentials: {names}")
 
     @logger.instrument("Cleaning workspace after release...")
     def cleanup(self) -> None:
@@ -667,6 +685,8 @@ class Release(Inherit[Releaser]):
     Base class for release operations.
     
     """
+    TOKEN_KEY: str | None = None
+
     def release(self) -> None:
         raise NotImplementedError
 
@@ -677,6 +697,8 @@ class ReleaseGithub(Release):
     Release to GitHub.
     
     """
+
+    TOKEN_KEY = Constants.GITHUB_TOKEN_KEY
 
     @cached_property
     def previous_version(self) -> version.Version | None:
