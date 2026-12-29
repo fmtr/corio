@@ -1,3 +1,7 @@
+---
+weight: 390
+---
+
 # parallel
 `from corio import parallel`
 

@@ -1,3 +1,7 @@
+---
+weight: 200
+---
+
 # hash
 `from corio import hash`
 

@@ -1,3 +1,7 @@
+---
+weight: 420
+---
+
 # pdf
 `from corio import pdf`
 

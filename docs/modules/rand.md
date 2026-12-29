@@ -1,3 +1,7 @@
+---
+weight: 460
+---
+
 # rand
 `from corio import rand`
 

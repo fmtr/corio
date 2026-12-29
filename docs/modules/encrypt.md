@@ -1,3 +1,7 @@
+---
+weight: 150
+---
+
 # encrypt
 `from corio import encrypt`
 

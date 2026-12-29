@@ -1,3 +1,7 @@
+---
+weight: 370
+---
+
 # openai
 `from corio import openai`
 

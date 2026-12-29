@@ -1,3 +1,7 @@
+---
+weight: 120
+---
+
 # dm
 `from corio import dm`
 
@@ -45,6 +49,38 @@ class FieldName(dm.Field):
 class User(dm.Base):
     FIELDS = [FieldName]
     id: int
+```
+
+## Tabular Output
+
+`to_df` returns a pandas DataFrame, so the `tabular` extra must be installed. On a model instance it produces one row, with nested models flattened into their own columns:
+
+```python
+from corio import dm
+
+
+class Inner(dm.Base):
+    size: int
+
+
+class Outer(dm.Base):
+    id: int
+    inner: Inner
+
+
+Outer(id=1, inner=Inner(size=3)).to_df()
+```
+
+The frame above has the columns `id` and `inner_size`. `to_df_empty` builds a single row of nulls from the model fields, which is useful for headers-only frames.
+
+`dm.Root` models hold a list, so their `to_df` writes one row per item:
+
+```python
+class Items(dm.Root[list[User]]):
+    pass
+
+
+Items([User(id=1, name="Ada"), User(id=2, name="Grace")]).to_df()
 ```
 
 ## CLI Integration

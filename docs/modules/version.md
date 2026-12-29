@@ -1,3 +1,7 @@
+---
+weight: 600
+---
+
 # version
 `from corio import version`
 

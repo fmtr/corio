@@ -1,3 +1,7 @@
+---
+weight: 410
+---
+
 # patterns
 `from corio import patterns`
 

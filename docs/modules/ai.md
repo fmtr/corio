@@ -1,3 +1,7 @@
+---
+weight: 10
+---
+
 # ai
 `from corio import ai`
 

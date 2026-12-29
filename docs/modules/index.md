@@ -1,3 +1,7 @@
+---
+weight: -6
+---
+
 # Modules Overview
 
 Find modules and shared exports by what they do, how to import them, and which extras they need.
@@ -16,6 +20,7 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import datatype` | - | [datatype](datatype.md) | Coerce booleans and check for numeric values, NaN, or optional types. |
 | `from corio import db` | `db` / `db.document` | [db](db.md) | Database integrations, including document models and filtered Qdrant chunk retrieval. |
 | `from corio import debug` | `debug` | [debug](debug.md) | Trace execution or drop into an interactive debug shell. |
+| `from corio import dhcp` | `dhcp` | [dhcp](dhcp.md) | Parse DHCP leases from lease text or fetch them over HTTP. |
 | `from corio import dm` | `dm` | [dm](dm.md) | Define Pydantic models for parsing, validating, and serializing data. |
 | `from corio import docker` | `docker.client` | [docker](docker.md) | Docker client integration for infrastructure tooling. |
 | `from corio import dt` | - | [dt](dt.md) | Get the current UTC time or timezone-aware datetime bounds. |
@@ -34,7 +39,7 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import interface` | `interface` | [interface](interface.md) | Build Flet apps with lifecycle hooks and typed context. |
 | `from corio import iterator` | - | [iterator](iterator.md) | Flatten nested iterables and reshape values into lists or dictionaries. |
 | `from corio import jsn` | - | [jsn](jsn.md) | Parse JSON and serialize it with human-readable defaults. |
-| `from corio import logs` | `logging` | [logs](logs.md) | Configure application logging and export traces, metrics, and logs over OTLP. |
+| `from corio import logs` | - | [logs](logs.md) | Configure application logging and export traces, metrics, and logs over OTLP. |
 | `from corio import merging` | `merging` | [merging](merging.md) | Recursively merge nested data, such as layered configuration. |
 | `from corio import metric` | `metric` | [metric](metric.md) | Flag pandas scores within a relative cutoff of the maximum. |
 | `from corio import mqtt` | `mqtt` | [mqtt](mqtt.md) | Configure async MQTT clients and Last Will messages. |
@@ -57,8 +62,9 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import spaces` | `spaces` | [spaces](spaces.md) | Launch a Spaces app by installing its package from a private index via `.netrc`. |
 | `from corio.systemd import services` | `systemd` | [systemd](systemd.md) | Manage Linux services and await systemd jobs. |
 | `from corio import strings` | - | [strings](strings.md) | Format and transform strings, including multiline text. |
-| `from corio import tabular` | `tabular` | [tabular](tabular.md) | Format DataFrames and read or write tabular data. |
-| `from corio import toml` | - | [toml](toml.md) | Parse and serialize TOML configuration. |
+| `from corio import tabular` | `tabular` | [tabular](tabular.md) | Work with pandas DataFrames, normalize missing values, and diff two tables. |
+| `from corio import tasmota` | `tasmota` | [tasmota](tasmota.md) | Read and write Tasmota device configuration in-process. |
+| `from corio import toml` | - (`toml.write` for writing) | [toml](toml.md) | Parse and serialize TOML configuration. |
 | `from corio import tokenization` | `tokenization` | [tokenization](tokenization.md) | Configure and train text tokenizers. |
 | `from corio import unicode` | `unicode` | [unicode](unicode.md) | Decode and normalize Unicode text. |
 | `from corio import vcs` | `vcs` | [vcs](vcs.md) | Access Git repositories through `pygit2`. |

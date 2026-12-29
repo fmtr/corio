@@ -1,3 +1,7 @@
+---
+weight: -8
+---
+
 # Quick Start
 
 ## Install Base Package

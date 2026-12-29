@@ -1,3 +1,7 @@
+---
+weight: 400
+---
+
 # path
 `from corio import path`
 

@@ -1,3 +1,7 @@
+---
+weight: 40
+---
+
 # augmentation
 `from corio import augmentation`
 

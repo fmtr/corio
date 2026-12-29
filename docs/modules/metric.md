@@ -1,3 +1,7 @@
+---
+weight: 320
+---
+
 # metric
 `from corio import metric`
 

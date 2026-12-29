@@ -1,3 +1,7 @@
+---
+weight: 500
+---
+
 # Shell commands
 
 `corio.shell` provides a small DSL for building command arguments and shell expressions. It is a separate package rather than a `corio.__init__` export.

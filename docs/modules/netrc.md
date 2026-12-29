@@ -1,3 +1,7 @@
+---
+weight: 360
+---
+
 # netrc
 `from corio import netrc`
 

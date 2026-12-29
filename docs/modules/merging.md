@@ -1,3 +1,7 @@
+---
+weight: 310
+---
+
 # merging
 `from corio import merging`
 

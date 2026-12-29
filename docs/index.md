@@ -1,6 +1,10 @@
+---
+weight: -100
+---
+
 !!! tip "Start Here"
 
-    Use [Quick Start](quick-start.md), then the [Modules Overview](modules/index.md).
+    [Install](installation.md) the package, follow the [Quick Start](quick-start.md), then explore the [CLI](cli/index.md) and the [Modules Overview](modules/index.md).
 
 --8<--
 README.md

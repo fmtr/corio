@@ -1,3 +1,7 @@
+---
+weight: 250
+---
+
 # inherit
 `from corio import inherit`
 

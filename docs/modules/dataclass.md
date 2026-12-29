@@ -1,3 +1,7 @@
+---
+weight: 70
+---
+
 # dataclass
 `from corio import dataclass`
 

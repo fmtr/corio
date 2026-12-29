@@ -1,3 +1,7 @@
+---
+weight: 530
+---
+
 # Manage system services
 
 Install `corio[systemd]` on Linux. On platforms covered by the `sdbus` binary wheels, no compiler or libsystemd development headers are needed. Operations use the system bus and the caller's systemd permissions.

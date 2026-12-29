@@ -1,3 +1,7 @@
+---
+weight: 60
+---
+
 # caching
 `from corio import caching`
 

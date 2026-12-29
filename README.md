@@ -2,7 +2,7 @@
 
 Corio is a practical Python toolkit for building small services, automation, data pipelines, and AI/ML support code without re-solving the same project plumbing every time.
 
-It bundles the pieces that tend to sit between "standard library" and "application code": typed paths with serialization helpers, pydantic-friendly data models, CLI settings, structured logging spans, iterator progress, FastAPI/MCP endpoint scaffolding, release metadata generation, test environment generation, and opt-in integrations for docs, Docker, search, tabular data, PDFs, OpenAI, Home Assistant, DNS, caching, encryption, and more.
+It bundles the pieces that tend to sit between "standard library" and "application code": typed paths with serialization helpers, pydantic-friendly data models, CLI settings, structured logging spans, iterator progress, FastAPI/MCP endpoint scaffolding, release metadata generation, test environment generation, and opt-in integrations for docs, Docker, search, tabular data, PDFs, OpenAI, Home Assistant, DHCP, Tasmota, caching, encryption, and more.
 
 Corio is organized as one package with optional extras. Install the small core by default, then opt into the heavier tools a project actually needs.
 
@@ -16,6 +16,7 @@ Examples:
 
 ```bash
 pip install "corio[api]"
+pip install "corio[api.mcp]"
 pip install "corio[tabular]"
 pip install "corio[db.search]"
 pip install "corio[infra]"
@@ -102,7 +103,7 @@ class Service(api.Base):
 Service().launch()
 ```
 
-The same endpoint model can feed HTTP routes and MCP tools, so internal automation and external APIs stay aligned.
+The same endpoint model can feed HTTP routes and MCP tools, so internal automation and external APIs stay aligned. HTTP endpoints such as `Search` need only `corio[api]`. MCP endpoints such as `Reindex` need `corio[api.mcp]`, which adds FastMCP; `api.endpoint.Tool`, `Prompt`, `Resource`, and `UI` (a tool rendered as an MCP app) all count as MCP endpoints, and the MCP server is mounted at `/mcp` on the same app as soon as one is registered.
 
 ### Project Metadata
 
@@ -137,13 +138,17 @@ Typed CLI models expose an async `run()` method. Synchronous entrypoints can use
 - `corio.db.search`: vector search helpers around qdrant and embeddings.
 - `corio.tabular`, `corio.semantic`, `corio.metric`: data and retrieval metrics helpers.
 - `corio.encrypt`: age encryption for payloads and selected values. For repository secret files, use [`blackwork`](https://fmtr.link/blackwork/doc).
-- `corio.ha`, `corio.dns`, `corio.mqtt`, `corio.webhook`: operations and home automation integrations.
+- `corio.ha`, `corio.mqtt`, `corio.webhook`: operations and home automation integrations.
+- `corio.dhcp`: parse DHCP leases from lease text or fetch them over HTTP.
+- `corio.tasmota`: read and write Tasmota device configuration in-process.
+
+The DNS toolkit that used to live in `corio.dns` now ships as [`ahold.dns`](https://fmtr.github.io/ahold/dns/).
 
 ## Documentation
 
 - Published docs: https://fmtr.github.io/corio
-- Local docs source: [docs](docs)
+- Documentation source: [docs](https://github.com/fmtr/corio/tree/main/docs)
 
 ## License
 
-This project is licensed under Apache 2.0. See [LICENSE](LICENSE).
+This project is licensed under Apache 2.0. See [LICENSE](https://github.com/fmtr/corio/blob/main/LICENSE).
