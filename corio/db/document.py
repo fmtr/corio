@@ -40,6 +40,9 @@ class Client:
             port: int = PORT,
             documents: List[beanie.Document] | None = None,
             is_tls: bool = True,
+            username: str | None = None,
+            password: str | None = None,
+            auth_source: str | None = None,
     ):
         """
 
@@ -52,7 +55,14 @@ class Client:
         self.documents = documents
         self.is_tls = is_tls
 
-        self.client = AsyncMongoClient(self.uri, **self.client_options)
+        options: dict[str, Any] = dict(self.client_options)
+        if username is not None or password is not None:
+            # Pin the mechanism so the driver rejects half-supplied credentials.
+            options.update(username=username, password=password, authmechanism='DEFAULT')
+        if auth_source is not None:
+            options['authSource'] = auth_source
+
+        self.client = AsyncMongoClient(self.uri, **options)
         self.db = self.client[self.name]
 
     @cached_property

@@ -18,7 +18,7 @@ Find modules and shared exports by what they do, how to import them, and which e
 | `from corio import caching` | `caching` | [caching](caching.md) | Cache results on disk or use a time-aware LRU cache. |
 | `from corio import dataclass` | - | [dataclass](dataclass.md) | Inspect dataclass fields and filter them by metadata. |
 | `from corio import datatype` | - | [datatype](datatype.md) | Coerce booleans and check for numeric values, NaN, or optional types. |
-| `from corio import db` | `db` / `db.document` | [db](db.md) | Database integrations, including document models and filtered Qdrant chunk retrieval. |
+| `from corio import db` | `db` / `db.document` | [db](db.md) | Database integrations, including authenticated document models and filtered Qdrant chunk retrieval. |
 | `from corio import debug` | `debug` | [debug](debug.md) | Trace execution or drop into an interactive debug shell. |
 | `from corio import dhcp` | `dhcp` | [dhcp](dhcp.md) | Parse DHCP leases from lease text or fetch them over HTTP. |
 | `from corio import dm` | `dm` | [dm](dm.md) | Define Pydantic models for parsing, validating, and serializing data. |
