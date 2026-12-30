@@ -1,0 +1,7 @@
+[
+    {
+        "repo_id": "openai-community/gpt2",
+        "function": "snapshot_download",
+        "revision": "main"
+    }
+]
