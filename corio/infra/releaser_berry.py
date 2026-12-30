@@ -1,6 +1,7 @@
 from functools import cached_property
 
-from corio import Path, env, https, iterator
+from corio import Path, iterator
+from corio.infra.release_link import ReleaseLinkAsset
 from corio.infra.releaser import (
     Incrementor,
     Packager,
@@ -93,52 +94,6 @@ class IncrementorTappack(Incrementor):
         return package.autoexec_path
 
 
-class ReleaseShortlink(Release):
-    """
-
-    Points the project short link at the released Tappack asset.
-
-    """
-    TOKEN_KEY = "SHLINK_API_KEY"
-    URL = "https://fmtr.link/rest/v3/short-urls/{}"
-
-    @property
-    def token(self) -> str:
-        """
-
-        Return the Shlink API token
-
-        """
-        return env.get(self.TOKEN_KEY)
-
-    @property
-    def asset_url(self) -> str:
-        """
-
-        Return the GitHub download URL for the Tappack asset
-
-        """
-        filename = f"{self.paths.package_name}.tapp"
-        return f"{self.repo_url}/releases/download/{self.tag}/{filename}"
-
-    def release(self) -> None:
-        """
-
-        Update the short link to the released asset
-
-        """
-        url = self.URL.format(self.paths.metadata.link_id)
-        response = https.client.patch(
-            url,
-            json={"longUrl": self.asset_url},
-            headers={
-                "Content-Type": "application/json",
-                "X-Api-Key": self.token,
-            },
-        )
-        response.raise_for_status()
-
-
 class ReleaserBerry(Releaser):
     """
 
@@ -195,10 +150,10 @@ class ReleaserBerry(Releaser):
     def releases(self) -> list[Release]:
         """
 
-        Return the Berry release targets, adding the short link when configured
+        Update the download link only after publishing the asset and docs.
 
         """
         releases = [ReleaseGithub(self), ReleaseDocumentation(self)]
-        if self.paths.metadata.link_id:
-            releases.append(ReleaseShortlink(self))
+        if self.is_public:
+            releases.append(ReleaseLinkAsset(self))
         return releases

@@ -1630,9 +1630,10 @@ def test_releaser_run_cleans_up_after_successful_release(monkeypatch):
     monkeypatch.setattr(Releaser, "release", lambda self: events.append("release"))
     monkeypatch.setattr(Releaser, "cleanup", lambda self: events.append("cleanup"))
 
+    monkeypatch.setattr("corio.infra.release_link.ReleaseLinkProject.prepare", lambda self: events.append("links"))
     releaser.run()
 
-    assert events == ["fetch", "increment", "commit", "push", "fetch", "package", "release", "cleanup"]
+    assert events == ["fetch", "links", "increment", "commit", "push", "fetch", "package", "release", "cleanup"]
 
 
 @pytest.mark.parametrize(

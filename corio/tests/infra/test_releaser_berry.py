@@ -16,7 +16,6 @@ from corio.infra.releaser import (
 from corio.infra.releaser_berry import (
     IncrementorManifest,
     IncrementorTappack,
-    ReleaseShortlink,
 )
 from corio.path import Path
 from tappack.constants import FileName
@@ -250,46 +249,19 @@ def test_github_release_uploads_assets_as_bytes(monkeypatch):
     ]
 
 
-def test_berry_release_reuses_docs_and_updates_configured_shortlink(
-    berry_release_repo_factory,
-    monkeypatch,
-):
-    scenario = berry_release_repo_factory()
-    releaser = scenario.project.releaser
+def test_berry_download_runs_last_only_for_public_projects(berry_release_repo_factory, monkeypatch):
+    from corio.infra.release_link import ReleaseLinkAsset
+
+    releaser = berry_release_repo_factory().project.releaser
+    assert [type(target) for target in releaser.releases] == [ReleaseGithub, ReleaseDocumentation]
+    releaser.is_public = True
+    *early, asset = releaser.releases
+    assert [type(target) for target in early] == [ReleaseGithub, ReleaseDocumentation]
+    assert isinstance(asset, ReleaseLinkAsset)
     calls = []
-
-    class Response:
-        def raise_for_status(self):
-            return None
-
-    class Client:
-        def patch(self, url, **kwargs):
-            calls.append((url, kwargs))
-            return Response()
-
-    monkeypatch.setattr("corio.infra.releaser_berry.https.client", Client())
-    monkeypatch.setattr(
-        "corio.infra.releaser_berry.env.get",
-        lambda name: "synthetic-token",
-    )
-    releases = releaser.releases
-    shortlink = next(release for release in releases if isinstance(release, ReleaseShortlink))
-
-    shortlink.release()
-
-    assert any(isinstance(release, ReleaseDocumentation) for release in releases)
-    assert calls == [
-        (
-            "https://fmtr.link/rest/v3/short-urls/synthetic-release-asset",
-            {
-                "json": {
-                    "longUrl": "https://github.com/synthetic-org/release-target/releases/download/"
-                    "v2.5.1/release_bundle.tapp"
-                },
-                "headers": {
-                    "Content-Type": "application/json",
-                    "X-Api-Key": "synthetic-token",
-                },
-            },
-        )
-    ]
+    monkeypatch.setattr(asset, "reconcile", lambda link: calls.append((link.path, link.long)))
+    asset.release()
+    assert calls == [(
+        "release-target/download",
+        "https://github.com/synthetic-org/release-target/releases/download/v2.5.1/release_bundle.tapp",
+    )]

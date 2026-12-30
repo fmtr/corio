@@ -310,8 +310,8 @@ class IncrementorPyproject(Incrementor):
                 dependency_groups = ensure_table(data, ("dependency-groups",))
                 dependency_groups["dev"] = list(optionals["dev"])
 
-        urls = ensure_table(project, ("urls",))
-        urls["Homepage"] = self.repo_url
+        if self.project_urls is not None:
+            project["urls"] = self.project_urls
 
         scripts = {}
         for entry in self._console_scripts:

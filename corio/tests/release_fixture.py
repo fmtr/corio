@@ -364,7 +364,6 @@ class BerryReleaseRepoFixture(ReleaseRepoBase):
                     "site_name": "Synthetic Berry Docs",
                     "theme": {"features": ["navigation.indexes"]},
                 },
-                "link_id": "synthetic-release-asset",
             },
             "autoexec": {
                 "import": False,

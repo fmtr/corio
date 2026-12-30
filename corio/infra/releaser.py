@@ -90,6 +90,9 @@ class Releaser(Inherit[ProjectBase]):
         """
         return corio.get_version()
 
+    project_urls: dict[str, str] | None = None
+    is_public = False
+
     @logger.instrument("Releasing {self.paths.name} using corio v{self.corio_version}...")
     def run(self, release: bool = True) -> None:
         """
@@ -99,9 +102,14 @@ class Releaser(Inherit[ProjectBase]):
         """
 
         from corio.infra.stack import Production
+        from corio.infra.release_link import ReleaseLinkProject
 
         self.check_tokens(release)
         self.repo.fetch()
+        self.project_urls = None
+        if release:
+            self.project_urls = ReleaseLinkProject(self).prepare()
+
         self.increment()
         self.commit()
         self.repo.push()

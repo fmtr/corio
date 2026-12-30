@@ -29,6 +29,16 @@ corio infra release --name myproject
 
     Without `--no-release`, this command publishes packages and documentation. Use `--no-release` first when validating a release.
 
+## Project links
+
+Publishing checks GitHub repository visibility before changing versions or committing. Public repositories require `SHLINK_API_KEY`. Corio creates or repairs the project links on `fmtr.link` and attaches the repository name as a tag. A failed visibility check or project link update stops the release before publication.
+
+Python releases replace `[project.urls]` with Homepage, Documentation, Source and Issues. Public repositories use `/{project}`, `/{project}/doc`, `/{project}/source` and `/{project}/issues`. Private and internal repositories use direct GitHub and GitHub Pages URLs without contacting the link service. PyPI settings control publication, not link selection.
+
+Public Berry releases also update `/{project}/download` after publishing the `.tapp` asset and documentation. A failure here does not undo publication. Berry manifests do not need link settings.
+
+Sync and `--no-release` leave project links untouched.
+
 ## Example
 
 ```bash
