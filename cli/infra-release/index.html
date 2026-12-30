@@ -607,6 +607,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#project-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project links
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#example" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2741,6 +2752,8 @@
       
         
       
+        
+      
     
     
     
@@ -4720,6 +4733,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../changelog/2.23.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.23.2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../changelog/2.6.1/" class="md-nav__link">
         
   
@@ -4790,6 +4831,17 @@
     <span class="md-ellipsis">
       
         What It Does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#project-links" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project links
       
     </span>
   </a>
@@ -4873,6 +4925,11 @@
 <p class="admonition-title">Warning</p>
 <p>Without <code>--no-release</code>, this command publishes packages and documentation. Use <code>--no-release</code> first when validating a release.</p>
 </div>
+<h2 id="project-links">Project links</h2>
+<p>Publishing checks GitHub repository visibility before changing versions or committing. Public repositories require <code>SHLINK_API_KEY</code>. Corio creates or repairs the project links on <code>fmtr.link</code> and attaches the repository name as a tag. A failed visibility check or project link update stops the release before publication.</p>
+<p>Python releases replace <code>[project.urls]</code> with Homepage, Documentation, Source and Issues. Public repositories use <code>/{project}</code>, <code>/{project}/doc</code>, <code>/{project}/source</code> and <code>/{project}/issues</code>. Private and internal repositories use direct GitHub and GitHub Pages URLs without contacting the link service. PyPI settings control publication, not link selection.</p>
+<p>Public Berry releases also update <code>/{project}/download</code> after publishing the <code>.tapp</code> asset and documentation. A failure here does not undo publication. Berry manifests do not need link settings.</p>
+<p>Sync and <code>--no-release</code> leave project links untouched.</p>
 <h2 id="example">Example</h2>
 <div class="language-bash highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/dev/corio
 uvx<span class="w"> </span>--from<span class="w"> </span><span class="s2">"corio[infra]"</span><span class="w"> </span>corio<span class="w"> </span>infra<span class="w"> </span>release<span class="w"> </span>--name<span class="w"> </span>myproject<span class="w"> </span>--no-release
