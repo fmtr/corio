@@ -1,6 +1,6 @@
 [project]
 name = "corio"
-version = "2.23.1"
+version = "2.23.2"
 description = "Collection of high-level tools to simplify everyday development tasks, with a focus on AI/ML"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
@@ -79,16 +79,16 @@ name = "Frontmatter AI"
 email = "innovative.fowler@mask.pro.fmtr.dev"
 
 [project.urls]
-Homepage = "https://github.com/fmtr/corio"
-Documentation = "https://fmtr.github.io/corio/"
-Source = "https://github.com/fmtr/corio"
-Issues = "https://github.com/fmtr/corio/issues"
+Homepage = "https://fmtr.link/corio"
+Documentation = "https://fmtr.link/corio/doc"
+Source = "https://fmtr.link/corio/source"
+Issues = "https://fmtr.link/corio/issues"
 
 [project.scripts]
 corio = "corio.entrypoint:main"
 
 [tool.corio.metadata]
-version = "2.23.1"
+version = "2.23.2"
 port = 0
 base = "python"
 description = "Collection of high-level tools to simplify everyday development tasks, with a focus on AI/ML"
