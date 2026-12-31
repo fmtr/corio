@@ -27,7 +27,13 @@ corio infra release --name myproject
 
 !!! warning
 
-    Without `--no-release`, this command publishes packages and documentation. Use `--no-release` first when validating a release.
+    `--no-release` skips package and documentation publication, but still commits, tags and pushes Git changes. Use a disposable repository with a local origin for a dry run.
+
+## Release branches
+
+Develop on `main`. Corio advances `pre` on every release, including stable releases. `stable` and its compatibility mirror `release` advance together on stable releases. Do not commit directly to these branches.
+
+On the first pre-release after migration, Corio uses the latest stable version tag on the main history to initialise missing stable branches. Without a stable release it leaves them uncreated. A legacy `release` branch already ahead of `stable` stays there until the next stable release. Corio rejects divergent history rather than merging or force-pushing.
 
 ## Project links
 

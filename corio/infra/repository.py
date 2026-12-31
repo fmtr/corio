@@ -84,7 +84,7 @@ class Repository(vcs.Repository):
         Push allowed branches and the current project tag
 
         """
-        allowed_heads = {"refs/heads/main", "refs/heads/release"}
+        allowed_heads = {"refs/heads/main", "refs/heads/pre", "refs/heads/stable", "refs/heads/release"}
         tag_ref = f"refs/tags/{self.project.tag}"
 
         if tag_ref not in self.references:

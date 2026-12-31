@@ -438,16 +438,21 @@ def test_release_updates_real_repo_history_and_files(
     main_commit = repository.lookup_reference("refs/heads/main").peel(vcs.Commit)
     release_commit = repository.lookup_reference("refs/heads/release").peel(vcs.Commit)
     assert str(main_commit.parent_ids[0]) == scenario.main_head
-    assert release_commit.id == main_commit.id
-    assert repository.merge_base(main_commit.id, vcs.Oid(hex=scenario.release_head)) == vcs.Oid(
-        hex=scenario.release_head
-    )
+    expected_release = vcs.Oid(hex=scenario.release_head) if is_prerelease else main_commit.id
+    assert release_commit.id == expected_release
     assert repository.tags.all == scenario.tags | {f"v{expected_version}"}
     assert repository.status() == {}
 
     remote = vcs.Repository(str(scenario.path_remote))
-    assert remote.lookup_reference("refs/heads/main").target == main_commit.id
-    assert remote.lookup_reference("refs/heads/release").target == main_commit.id
+    stable = main_commit.id
+    if is_prerelease:
+        prior = "8.3.0" if "-" in current_version else current_version
+        stable = repository.lookup_reference(f"refs/tags/v{prior}").peel(vcs.Commit).id
+    for checkout in (repository, remote):
+        assert checkout.lookup_reference("refs/heads/main").target == main_commit.id
+        assert checkout.lookup_reference("refs/heads/pre").target == main_commit.id
+        assert checkout.lookup_reference("refs/heads/release").target == expected_release
+        assert checkout.lookup_reference("refs/heads/stable").target == stable
     remote_tag = remote.lookup_reference(f"refs/tags/v{expected_version}").peel(vcs.Commit)
     assert remote_tag.id == main_commit.id
 

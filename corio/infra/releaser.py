@@ -249,49 +249,61 @@ class Releaser(Inherit[ProjectBase]):
                 logger.error(f"Failed to roll back {incrementor.cls.__name__}: {exception}")
 
     @logger.instrument("Committing release changes {self.repo.origin.url}...")
-    def commit(self) -> str:
+    def commit(self) -> vcs.Oid:
         """
 
-        Commit staged release changes on main, tag them, and advance release
+        Keep all publication branches on the single release history.
 
         """
         repo = self.repo
+        parent = self.parent_commit.id
         tree = self.index.write_tree(repo)
+        signature = repo.default_signature
+        commit_id = repo.create_commit(None, signature, signature, self.message, tree, [parent])
+        targets = {"main": commit_id, "pre": commit_id}
+        if not self.versions.pre_current:
+            targets.update(stable=commit_id, release=commit_id)
+        else:
+            previous = repo.get_most_recent_release_tag(include_pre=False)
+            if previous:
+                stable = repo.lookup_reference(f"refs/tags/{previous.tag}").peel(vcs.Commit).id
+                if repo.merge_base(parent, stable) != stable:
+                    raise RuntimeError(f"Stable tag {previous.tag} is not on main")
+                targets.update(stable=stable, release=stable)
+            elif any(ref in repo.references for ref in ("refs/heads/stable", "refs/remotes/origin/stable")):
+                raise RuntimeError("Stable branch exists without a stable tag")
+            elif "refs/heads/release" in repo.references:
+                self.fast_forward("release", parent)
 
-        commit_id = repo.create_commit(
-            self.main_ref.name,
-            repo.default_signature,
-            repo.default_signature,
-            self.message,
-            tree,
-            [self.parent_commit.id],
-        )
-
-        try:
-            repo.create_tag(
-                self.tag,
-                commit_id,
-                vcs.GIT_OBJECT_COMMIT,
-                repo.default_signature,
-                self.message,
-            )
-        except Exception as exception:
-            logger.warning(f"Failed to create tag: {exception}")
-
-        branch_name = "release"
-        ref_name = f"refs/heads/{branch_name}"
-        try:
-            release_ref = repo.lookup_reference(ref_name)
-        except KeyError:
-            target = repo.head.peel(vcs.Commit)
-            release_ref = repo.create_branch(branch_name, target)
-
-        release_commit = release_ref.peel(vcs.Commit)
-        if repo.merge_base(commit_id, release_commit.id) != release_commit.id:
-            raise RuntimeError("release has diverged from main")
-        release_ref.set_target(commit_id)
-
+        with repo.transaction() as transaction:
+            for name, target in targets.items():
+                ref = f"refs/heads/{name}"
+                transaction.lock_ref(ref)
+                target = self.fast_forward(name, target)
+                transaction.set_target(ref, target)
+            repo.create_tag(self.tag, commit_id, vcs.GIT_OBJECT_COMMIT, signature, self.message)
         return commit_id
+
+    def fast_forward(self, name: str, target: vcs.Oid) -> vcs.Oid:
+        """
+
+        Check both fetched and local tips. Never rewind a legacy alpha release.
+
+        """
+        repo = self.repo
+        parent = self.parent_commit.id
+        for ref in (f"refs/heads/{name}", f"refs/remotes/origin/{name}"):
+            if ref not in repo.references:
+                continue
+            tip = repo.lookup_reference(ref).peel(vcs.Commit).id
+            if repo.merge_base(parent, tip) != tip:
+                raise RuntimeError(f"{ref} has diverged from main")
+            if repo.merge_base(target, tip) == tip:
+                continue
+            if name != "release":
+                raise RuntimeError(f"Cannot rewind {ref}")
+            target = tip
+        return target
 
     @cached_property
     def path(self) -> Path:
