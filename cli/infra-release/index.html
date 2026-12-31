@@ -607,6 +607,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-branches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release branches
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#project-links" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2611,6 +2622,8 @@
   
     
     
+      
+        
       
         
       
@@ -4761,6 +4774,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../changelog/2.23.3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.23.3
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../changelog/2.6.1/" class="md-nav__link">
         
   
@@ -4831,6 +4872,17 @@
     <span class="md-ellipsis">
       
         What It Does
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-branches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release branches
       
     </span>
   </a>
@@ -4923,8 +4975,11 @@
 </ol>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>Without <code>--no-release</code>, this command publishes packages and documentation. Use <code>--no-release</code> first when validating a release.</p>
+<p><code>--no-release</code> skips package and documentation publication, but still commits, tags and pushes Git changes. Use a disposable repository with a local origin for a dry run.</p>
 </div>
+<h2 id="release-branches">Release branches</h2>
+<p>Develop on <code>main</code>. Corio advances <code>pre</code> on every release, including stable releases. <code>stable</code> and its compatibility mirror <code>release</code> advance together on stable releases. Do not commit directly to these branches.</p>
+<p>On the first pre-release after migration, Corio uses the latest stable version tag on the main history to initialise missing stable branches. Without a stable release it leaves them uncreated. A legacy <code>release</code> branch already ahead of <code>stable</code> stays there until the next stable release. Corio rejects divergent history rather than merging or force-pushing.</p>
 <h2 id="project-links">Project links</h2>
 <p>Publishing checks GitHub repository visibility before changing versions or committing. Public repositories require <code>SHLINK_API_KEY</code>. Corio creates or repairs the project links on <code>fmtr.link</code> and attaches the repository name as a tag. A failed visibility check or project link update stops the release before publication.</p>
 <p>Python releases replace <code>[project.urls]</code> with Homepage, Documentation, Source and Issues. Public repositories use <code>/{project}</code>, <code>/{project}/doc</code>, <code>/{project}/source</code> and <code>/{project}/issues</code>. Private and internal repositories use direct GitHub and GitHub Pages URLs without contacting the link service. PyPI settings control publication, not link selection.</p>
