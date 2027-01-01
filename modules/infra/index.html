@@ -2782,6 +2782,8 @@
       
         
       
+        
+      
     
     
     
@@ -4873,6 +4875,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../changelog/2.23.6/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.23.6
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../changelog/2.6.1/" class="md-nav__link">
         
   
@@ -5071,10 +5101,10 @@
 <ol>
 <li>increment the version and update release metadata in <code>pyproject.toml</code> (Python) or <code>manifest.yml</code> (Berry)</li>
 <li>run configured tox tests, retrying dependency-resolution failures for up to 10 minutes</li>
-<li>after tests pass, update add-on and changelog release metadata</li>
+<li>build distributions and optional container images, then update <code>ha/addon/config.yaml</code> for both stable and pre-releases and the changelog for stable releases only</li>
 <li>commit, tag, and push</li>
-<li>optional container build/push</li>
-<li>package build/upload</li>
+<li>push optional container images</li>
+<li>upload packages</li>
 <li>docs deploy</li>
 <li>remove generated release artifacts from the worktree, including build/test caches, coverage data, and Python bytecode caches; coverage configuration is preserved</li>
 </ol>
