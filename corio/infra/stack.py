@@ -149,7 +149,7 @@ class Production(Stack):
         Push the public image tags to the container index
 
         """
-        self.client.login(username=Constants.ORG_NAME, password=self.token)
+        self.client.login(server="docker.io", username=Constants.ORG_NAME, password=self.token)
         for image_tag in self.tags_public:
             with logger.span(f'Pushing image "{image_tag}"'):
                 for _, line_bytes in self.client.push(image_tag, stream_logs=True):

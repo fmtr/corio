@@ -1,4 +1,5 @@
 import time
+from collections.abc import Callable
 from multiprocessing import Queue, Process
 from typing import Any, Self
 
