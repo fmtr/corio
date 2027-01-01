@@ -552,10 +552,6 @@ class IncrementorHomeAssistantAddon(Incrementor):
             logger.info(f"{self.DESC} not found: {self.path}. Skipping.")
             return None
 
-        if self.versions.pre_current:
-            logger.warning(f"Release is pre-release ({self.version.prerelease}). Skipping {self.DESC}.")
-            return None
-
         data = self.path.read_yaml()
         data['version'] = str(self.version)
         self.path.write_yaml(data)

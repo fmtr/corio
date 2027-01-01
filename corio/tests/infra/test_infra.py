@@ -415,10 +415,8 @@ def test_release_updates_real_repo_history_and_files(
 
     assert test_runs == [scenario.path_repo]
     path_addon = scenario.path_repo / "ha" / "addon" / "config.yaml"
-    if with_addon and not is_prerelease:
+    if with_addon:
         assert path_addon.read_yaml()["version"] == expected_version
-    elif with_addon:
-        assert path_addon.read_yaml()["version"] == current_version
     else:
         assert not path_addon.exists()
 

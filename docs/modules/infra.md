@@ -97,10 +97,10 @@ Per-module environments are named `<module>.dev` and `<module>.prod`. Developmen
 
 1. increment the version and update release metadata in `pyproject.toml` (Python) or `manifest.yml` (Berry)
 2. run configured tox tests, retrying dependency-resolution failures for up to 10 minutes
-3. after tests pass, update add-on and changelog release metadata
+3. build distributions and optional container images, then update `ha/addon/config.yaml` for both stable and pre-releases and the changelog for stable releases only
 4. commit, tag, and push
-5. optional container build/push
-6. package build/upload
+5. push optional container images
+6. upload packages
 7. docs deploy
 8. remove generated release artifacts from the worktree, including build/test caches, coverage data, and Python bytecode caches; coverage configuration is preserved
 
