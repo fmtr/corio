@@ -2769,6 +2769,8 @@
       
         
       
+        
+      
     
     
     
@@ -4832,6 +4834,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../changelog/2.23.5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.23.5
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../changelog/2.6.1/" class="md-nav__link">
         
   
@@ -5000,12 +5030,13 @@
 <h2 id="what-it-does">What It Does</h2>
 <ol>
 <li>Resolves the project at <code>&lt;dev-repo&gt;/&lt;name&gt;</code>, selecting the Python or Berry project type from its metadata files.</li>
-<li>Runs the release workflow: version increments, pyproject enrichment, tests, documentation, and packaging.</li>
-<li>Publishes the results unless <code>--no-release</code> is given.</li>
+<li>Updates version metadata and runs tests. For Python releases, builds the wheel, source distribution and any configured container image before committing. If a build fails, fix the problem and retry the same version.</li>
+<li>Commits, tags and pushes Git changes, then publishes the prepared image and other release targets. A failure during publication does not undo the Git push.</li>
 </ol>
+<p>Tests and container builds retry recognised uv dependency resolution failures every 10 seconds for up to 10 minutes. Other build failures stop immediately.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p><code>--no-release</code> skips package and documentation publication, but still commits, tags and pushes Git changes. Use a disposable repository with a local origin for a dry run.</p>
+<p><code>--no-release</code> builds configured images locally but no longer pushes them to the registry. It skips other publication targets but still commits, tags and pushes Git changes. Use a disposable repository with a local origin for a dry run.</p>
 </div>
 <h2 id="release-branches">Release branches</h2>
 <p>Develop on <code>main</code>. Corio advances <code>pre</code> on every release, including stable releases. <code>stable</code> and its compatibility mirror <code>release</code> advance together on stable releases. Do not commit directly to these branches.</p>
