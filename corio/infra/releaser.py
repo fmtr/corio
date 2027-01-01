@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import time
 import twine.settings
+from collections.abc import Callable
+from python_on_whales.exceptions import DockerException as ContainerError
 from functools import cached_property
 from itertools import chain
 from typing import Any
@@ -92,6 +94,7 @@ class Releaser(Inherit[ProjectBase]):
 
     project_urls: dict[str, str] | None = None
     is_public = False
+    publishing = False
 
     @logger.instrument("Releasing {self.paths.name} using corio v{self.corio_version}...")
     def run(self, release: bool = True) -> None:
@@ -101,9 +104,9 @@ class Releaser(Inherit[ProjectBase]):
 
         """
 
-        from corio.infra.stack import Production
         from corio.infra.release_link import ReleaseLinkProject
 
+        self.publishing = release
         self.check_tokens(release)
         self.repo.fetch()
         self.project_urls = None
@@ -114,15 +117,6 @@ class Releaser(Inherit[ProjectBase]):
         self.commit()
         self.repo.push()
         self.repo.fetch()
-
-        if release or self.should_build_image:
-            self.package()
-
-        if self.should_build_image:
-            stack = self.stacks.cls[Production]
-            stack.build()
-            if self.paths.metadata.is_dockerhub:
-                stack.push()
 
         if release:
             self.release()
@@ -137,8 +131,6 @@ class Releaser(Inherit[ProjectBase]):
         keys = []
         if release:
             keys.extend(target.TOKEN_KEY for target in self.releases if target.TOKEN_KEY)
-        if self.should_build_image and self.paths.metadata.is_dockerhub:
-            keys.append(Constants.CONTAINER_INDEX_PUBLIC_TOKEN_KEY)
 
         missing = [key for key in keys if not env.get(key, default="").strip()]
         if missing:
@@ -347,6 +339,7 @@ class Releaser(Inherit[ProjectBase]):
                 IncrementorVersion(self),
                 IncrementorPyproject(self),
                 Tester(self),
+                Builder(self),
                 IncrementorHomeAssistantAddon(self),
                 IncrementorChangelog(self),
             ]
@@ -375,6 +368,8 @@ class Releaser(Inherit[ProjectBase]):
 
         ]
 
+        if self.paths.metadata.is_dockerhub:
+            releases.insert(0, ReleaseContainer(self))
         if self.paths.metadata.is_pypi:
             release = ReleasePackageIndexPublic(self)
             releases.append(release)
@@ -711,6 +706,19 @@ class Release(Inherit[Releaser]):
         raise NotImplementedError
 
 
+class ReleaseContainer(Release):
+    """
+
+    Publish the image built during preparation.
+
+    """
+    TOKEN_KEY = Constants.CONTAINER_INDEX_PUBLIC_TOKEN_KEY
+
+    def release(self) -> None:
+        from corio.infra.stack import Production
+        self.stacks.cls[Production].push()
+
+
 class ReleaseGithub(Release):
     """
     
@@ -1043,7 +1051,52 @@ class ReleaseDocumentation(Release):
             self.deploy()
 
 
-class Tester(Incrementor):
+class ResolutionStep(Incrementor):
+    """
+
+    Retry only dependency solver failures within a bounded window.
+
+    """
+    RESOLUTION_RETRY_TIMEOUT = 600
+    RESOLUTION_RETRY_INTERVAL = 10
+    RESOLUTION_MARKERS = (
+        "No solution found when resolving dependencies",
+        "No solution found when resolving `--with` dependencies",
+    )
+
+    def resolve[T](self, operation: Callable[[], T]) -> T:
+        deadline = time.monotonic() + self.RESOLUTION_RETRY_TIMEOUT
+        while True:
+            try:
+                return operation()
+            except (ReleaseTestsFailed, ContainerError) as failure:
+                if not any(marker in str(failure) for marker in self.RESOLUTION_MARKERS):
+                    raise
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise
+                wait = min(self.RESOLUTION_RETRY_INTERVAL, remaining)
+                logger.warning(f"Retrying {operation.__name__} after a dependency-resolution failure in {wait:g}s.")
+                time.sleep(wait)
+
+
+class Builder(ResolutionStep):
+    """
+
+    Prepare distributions and the optional container before staging release files.
+
+    """
+
+    def apply(self) -> None:
+        from corio.infra.stack import Production
+
+        if self.publishing or self.should_build_image:
+            self.package()
+        if self.should_build_image:
+            self.resolve(self.stacks.cls[Production].build)
+
+
+class Tester(ResolutionStep):
     """
 
     Runs the project tox test suite as part of a release.
@@ -1051,9 +1104,6 @@ class Tester(Incrementor):
     """
     TEST_FILENAME_PREFIX = "test_"
     TEST_FILENAME_SUFFIX = ".py"
-    RESOLUTION_RETRY_TIMEOUT = 600
-    RESOLUTION_RETRY_INTERVAL = 10
-    RETRYABLE_RESOLUTION_MARKER = "No solution found when resolving dependencies"
 
     def apply(self) -> None:
         """
@@ -1141,27 +1191,9 @@ class Tester(Incrementor):
             logger.warning(f'No tox envs found in "{self.paths.pyproject_repo}". Skipping.')
             return True
 
-        deadline = time.monotonic() + self.RESOLUTION_RETRY_TIMEOUT
-
-        while True:
-            try:
-                code = self.run_subprocess()
-            except ReleaseTestsFailed as failure:
-                if self.RETRYABLE_RESOLUTION_MARKER not in failure.output:
-                    raise
-
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise
-
-                wait = min(self.RESOLUTION_RETRY_INTERVAL, remaining)
-                logger.warning(f"Retrying tox after a dependency-resolution failure in {wait:g}s.")
-                time.sleep(wait)
-                continue
-
-            if code == 0:
-                logger.info("All test environments passed.")
-                return True
-
+        code = self.resolve(self.run_subprocess)
+        if code:
             logger.error(f"Test suite failed with exit code {code}.")
             raise ReleaseTestsFailed(code, "")
+        logger.info("All test environments passed.")
+        return True

@@ -22,12 +22,14 @@ corio infra release --name myproject
 ## What It Does
 
 1. Resolves the project at `<dev-repo>/<name>`, selecting the Python or Berry project type from its metadata files.
-2. Runs the release workflow: version increments, pyproject enrichment, tests, documentation, and packaging.
-3. Publishes the results unless `--no-release` is given.
+2. Updates version metadata and runs tests. For Python releases, builds the wheel, source distribution and any configured container image before committing. If a build fails, fix the problem and retry the same version.
+3. Commits, tags and pushes Git changes, then publishes the prepared image and other release targets. A failure during publication does not undo the Git push.
+
+Tests and container builds retry recognised uv dependency resolution failures every 10 seconds for up to 10 minutes. Other build failures stop immediately.
 
 !!! warning
 
-    `--no-release` skips package and documentation publication, but still commits, tags and pushes Git changes. Use a disposable repository with a local origin for a dry run.
+    `--no-release` builds configured images locally but no longer pushes them to the registry. It skips other publication targets but still commits, tags and pushes Git changes. Use a disposable repository with a local origin for a dry run.
 
 ## Release branches
 

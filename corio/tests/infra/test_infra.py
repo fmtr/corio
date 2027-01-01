@@ -15,6 +15,7 @@ from corio.infra.api import DocumentationRelease, PreVersion, Release
 from corio.infra.incrementor_pyproject import IncrementorPyproject, GeneratorTestEnvs
 from corio.infra.project import InvalidPinnedVersion, Project, Versions
 from corio.infra.releaser import (
+    Builder,
     IncrementorChangelog,
     IncrementorHomeAssistantAddon,
     IncrementorVersion,
@@ -319,6 +320,7 @@ def test_releaser_executes_tester_before_release_metadata(tmp_path, monkeypatch)
         (IncrementorVersion, "version"),
         (IncrementorPyproject, "pyproject"),
         (ReleaserTester, "tests"),
+        (Builder, "build"),
         (IncrementorHomeAssistantAddon, "addon"),
         (IncrementorChangelog, "changelog"),
     ]
@@ -337,7 +339,7 @@ def test_releaser_executes_tester_before_release_metadata(tmp_path, monkeypatch)
 
     releaser.increment()
 
-    assert events == ["version", "pyproject", "tests", "addon", "changelog"]
+    assert events == ["version", "pyproject", "tests", "build", "addon", "changelog"]
 
 
 @pytest.mark.parametrize(
@@ -1631,14 +1633,13 @@ def test_releaser_run_cleans_up_after_successful_release(monkeypatch):
 
     monkeypatch.setattr(Releaser, "increment", lambda self: events.append("increment"))
     monkeypatch.setattr(Releaser, "commit", lambda self: events.append("commit"))
-    monkeypatch.setattr(Releaser, "package", lambda self: events.append("package"))
     monkeypatch.setattr(Releaser, "release", lambda self: events.append("release"))
     monkeypatch.setattr(Releaser, "cleanup", lambda self: events.append("cleanup"))
 
     monkeypatch.setattr("corio.infra.release_link.ReleaseLinkProject.prepare", lambda self: events.append("links"))
     releaser.run()
 
-    assert events == ["fetch", "links", "increment", "commit", "push", "fetch", "package", "release", "cleanup"]
+    assert events == ["fetch", "links", "increment", "commit", "push", "fetch", "release", "cleanup"]
 
 
 @pytest.mark.parametrize(
