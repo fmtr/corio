@@ -1,1 +1,1 @@
-docs/changelog/2.23.5.md
+docs/changelog/2.23.6.md
